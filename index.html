@@ -778,9 +778,9 @@ function renderOb(){
     foot=`${S.on?'<button class="cta sec" id="obx">Cancelar</button>':''}<button class="cta" id="obn" ${ob.sel.size?'':'disabled'}>Continuar${ob.sel.size?' · '+ob.sel.size+' de 3':''}</button>`;
   }else if(st===3){
     const ids=AREAS.filter(a=>ob.sel.has(a.id));
-    body=`<h1>¿Cómo estás hoy?</h1><p class="sub" style="margin-top:8px">Sé honesto. Con esto ordeno tus planes y le doy prioridad a lo que más necesitas.</p>
+    body=`<h1>¿Cómo te ha ido últimamente?</h1><p class="sub" style="margin-top:8px">Piensa en las últimas 2 a 4 semanas, no solo en hoy. Por ejemplo, si casi siempre duermes mal pero anoche dormiste bien, califica Sueño como mal. Con esto le doy prioridad a lo que más necesitas.</p>
     <div style="margin-top:12px">${ids.map(a=>`<div class="rate"><div class="row">${icon(a.id)}<b>${a.n}</b><span>${ob.rate[a.id]?RATE[ob.rate[a.id]-1]:'Sin calificar'}</span></div><div class="seg">${[1,2,3,4,5].map(v=>`<button data-ra="${a.id}" data-rv="${v}" aria-pressed="${ob.rate[a.id]===v}" aria-label="${RATE[v-1]}">${v}</button>`).join('')}</div></div>`).join('')}</div>
-    <p class="ft">1 es muy mal y 5 es muy bien.</p>`;
+    <p class="ft">1 es muy mal y 5 es muy bien, pensando en lo normal de tus últimas semanas.</p>`;
     foot=`<button class="cta sec" id="obb">Atrás</button><button class="cta" id="obn" ${ids.every(a=>ob.rate[a.id])?'':'disabled'}>Ver planes</button>`;
   }else{
     const {L,rec}=plans();if(!ob.plan)ob.plan=rec;
