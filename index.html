@@ -207,6 +207,7 @@ nav.tabs button[aria-current=true]{color:#fff}
 .feat .rw svg{position:absolute;inset:0;width:100%;height:100%}
 .feat .rw b{font-size:20px;font-weight:700}
 .feat h2{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.nmstep{padding-top:8vh}.nmin{display:block;width:100%;margin-top:28px;background:var(--g1);border:1px solid rgba(255,255,255,.12);border-radius:14px;color:#fff;font:600 24px/1.2 inherit;font-family:inherit;padding:16px 18px;outline:none}.nmin:focus,.nmin:focus-visible{outline:none;box-shadow:none;border-color:var(--gold,#ffd60a)}
 .welcome{min-height:calc(100dvh - 150px);display:flex;flex-direction:column;justify-content:center}
 .welcome .rw{position:relative;width:min(230px,58vw);aspect-ratio:1;margin:0 auto 34px}
 .welcome .rw svg{position:absolute;inset:0;width:100%;height:100%}
@@ -374,7 +375,7 @@ async function initDb(){
     const m=await db.doc('app/main').get();
     const ms=await db.collection('months').get();
     if(m.exists){const r=m.data();
-      if((r.t||0)>(S.t||0)){S.on=!!r.on;S.areas=clone(r.areas||{});S.plan=r.plan||null;S.habits=clone(r.habits||[]);S.reflAt=r.reflAt||'20:00';S.name=r.name||'';S.t=r.t;obOpen=!S.on}
+      if((r.t||0)>(S.t||0)){S.on=!!r.on;S.areas=clone(r.areas||{});S.plan=r.plan||null;S.habits=clone(r.habits||[]);S.reflAt=r.reflAt||'20:00';S.name=r.name||'';S.t=r.t;obOpen=!S.on;if(ob&&ob.nameOnly&&S.name.trim()){obOpen=false;ob=null;renderOb()}}
       else if((S.t||0)>(r.t||0))pend.add('app/main')}
     else if(S.t&&!(m.metadata&&m.metadata.fromCache))pend.add('app/main');
     const seen=new Set();
@@ -414,6 +415,7 @@ function message(x){
 }
 
 /* vista: Hoy */
+function greet(){const h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'}
 function vHoy(){
   const x=day(sel),today=tk(),d0=fromKey(sel);
   const mon=addD(d0,-wd(d0));
@@ -426,7 +428,7 @@ function vHoy(){
   const legend=st.slice(0,3).map(s=>`<div><small>${esc(area(s.a).n)}</small><b class="n" style="color:${x.g?'var(--gold)':area(s.a).c}">${s.c}/${s.n}</b></div>`).join('');
   const list=groups.map(a=>`<p class="hd">${esc(area(a).n)}</p><div class="grp">`+hs.filter(h=>h.area===a).map(h=>{const on=dn.has(h.id);
     return `<button class="hab${on?' on':''}" data-h="${h.id}" style="--c:${area(a).c}" aria-pressed="${on}"><span class="bx">${check}</span><span class="t">${esc(h.name)}</span>${h.rem?`<span class="pc">${esc(remLabel(h.rem))}</span>`:''}</button>`}).join('')+'</div>').join('');
-  return `<div class="top"><div><p class="eyebrow">${esc(cap(`${DN[d0.getDay()]} ${d0.getDate()} de ${MN[d0.getMonth()]}`))}</p><h1>${esc(dateLabel(sel))}</h1></div>${sel!==today?'<button class="link" id="gotoday" style="min-height:44px">Ir a hoy</button>':''}</div>
+  return `<div class="top"><div><p class="eyebrow">${esc(cap(`${DN[d0.getDay()]} ${d0.getDate()} de ${MN[d0.getMonth()]}`))}</p><h1>${esc(sel===today&&(S.name||'').trim()?greet()+', '+S.name.trim():dateLabel(sel))}</h1></div>${sel!==today?'<button class="link" id="gotoday" style="min-height:44px">Ir a hoy</button>':''}</div>
   <div class="week">${week}</div>
   <div class="hero${x.g?' gold':''}"><div class="rw">${rings(rl.length?rl:[{k:'_',p:0,c:'#0a84ff'}])}</div>
    <div><div class="total n${x.g?' gold-t':''}" data-to="${x.n?Math.round(x.p*100):0}">${x.n?Math.round(x.p*100):0}<span>%</span></div><p class="cap" style="margin-top:4px">${x.c} de ${x.n} completados</p><div class="lg">${legend}</div></div></div>
@@ -633,7 +635,7 @@ function sheetBackup(mode){
 }
 
 /* bienvenida */
-function startOb(){ob={step:S.on?1:0,last:S.on?1:0,sel:new Set(Object.keys(S.areas).slice(0,3)),rate:Object.assign({},S.areas),plan:null,off:new Set()};obOpen=true;renderOb()}
+function startOb(nameOnly){const f=nameOnly?1:S.on?2:0;ob={step:f,last:f,nameOnly:!!nameOnly,name:S.name||'',sel:new Set(Object.keys(S.areas).slice(0,3)),rate:Object.assign({},S.areas),plan:null,off:new Set()};obOpen=true;renderOb()}
 function plans(){
   const ids=[...ob.sel].sort((a,b)=>(ob.rate[a]||3)-(ob.rate[b]||3));
   const take=(id,n)=>A[id].h.slice(0,n).map(name=>({name,area:id}));
@@ -649,7 +651,7 @@ function renderOb(){
   const el=$('#ob');
   if(!obOpen){el.innerHTML='';return}
   const st=ob.step;let body='',foot='';
-  const prog=st?`<div class="prog">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`:'';
+  const prog=st>1?`<div class="prog">${[2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`:'';
   if(st===0){
     body=`<div class="welcome"><div class="brand"><div class="lw"><div class="glow"></div><svg viewBox="0 0 100 100" aria-hidden="true"><defs>
 <linearGradient id="mt" gradientUnits="userSpaceOnUse" x1="0" y1="92" x2="0" y2="8"><stop offset="0" stop-color="#fff6c2"/><stop offset=".28" stop-color="#ffd60a"/><stop offset=".62" stop-color="#e39a00"/><stop offset="1" stop-color="#9a5a00"/></linearGradient>
@@ -674,10 +676,15 @@ function renderOb(){
     <div class="fl"><div>${icon('mental')}<p><b>Elige tus áreas</b><span>Salud, escuela, dinero, sueño y más.</span></p></div><div>${icon('productividad')}<p><b>Escoge tu plan</b><span>Suave, equilibrado o a fondo.</span></p></div><div>${icon('crecimiento')}<p><b>Cierra tus anillos</b><span>Constancia, días dorados y tendencias.</span></p></div></div></div>`;
     foot=`<button class="cta" id="obn">Comenzar</button>`;
   }else if(st===1){
-    body=`<h1>¿Qué quieres mejorar?</h1><p class="sub" style="margin-top:8px">Elige hasta 3. Menos áreas, más enfoque: es más fácil sostener pocos cambios a la vez.</p>
+    body=`<div class="nmstep"><h1>¿Cómo te llamas?</h1><p class="sub" style="margin-top:8px">Así te saludo cada día y te hablo por tu nombre.</p>
+    <input id="obname" class="nmin" maxlength="30" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Tu nombre" value="${esc(ob.name)}" aria-label="Tu nombre"></div>`;
+    foot=`${ob.nameOnly?'':'<button class="cta sec" id="obb">Atrás</button>'}<button class="cta" id="obn" ${ob.name.trim()?'':'disabled'}>Continuar</button>`;
+  }else if(st===2){
+    const hi=(S.name||'').trim();
+    body=`<h1>${hi&&!S.on?esc(hi)+', ¿qué quieres mejorar?':'¿Qué quieres mejorar?'}</h1><p class="sub" style="margin-top:8px">Elige hasta 3. Menos áreas, más enfoque: es más fácil sostener pocos cambios a la vez.</p>
     <div class="grp" style="margin-top:24px">${AREAS.map(a=>`<button class="cell" data-a="${a.id}" aria-pressed="${ob.sel.has(a.id)}" style="--inset:58px">${icon(a.id)}<span class="t">${a.n}<small>${a.d}</small></span>${ob.sel.has(a.id)?tick:''}</button>`).join('')}</div>`;
     foot=`${S.on?'<button class="cta sec" id="obx">Cancelar</button>':''}<button class="cta" id="obn" ${ob.sel.size?'':'disabled'}>Continuar${ob.sel.size?' · '+ob.sel.size+' de 3':''}</button>`;
-  }else if(st===2){
+  }else if(st===3){
     const ids=AREAS.filter(a=>ob.sel.has(a.id));
     body=`<h1>¿Cómo estás hoy?</h1><p class="sub" style="margin-top:8px">Sé honesto. Con esto ordeno tus planes y le doy prioridad a lo que más necesitas.</p>
     <div style="margin-top:12px">${ids.map(a=>`<div class="rate"><div class="row">${icon(a.id)}<b>${a.n}</b><span>${ob.rate[a.id]?RATE[ob.rate[a.id]-1]:'Sin calificar'}</span></div><div class="seg">${[1,2,3,4,5].map(v=>`<button data-ra="${a.id}" data-rv="${v}" aria-pressed="${ob.rate[a.id]===v}" aria-label="${RATE[v-1]}">${v}</button>`).join('')}</div></div>`).join('')}</div>
@@ -693,8 +700,11 @@ function renderOb(){
     foot=`<button class="cta sec" id="obb">Atrás</button><button class="cta" id="obgo">Empezar</button>`;
   }
   const dir=st>=(ob.last??st)?'slide-f':'slide-b';const moved=st!==ob.last;ob.last=st;
+  setTimeout(()=>{const i=$('#obname');if(i&&document.activeElement!==i)i.focus()},420);
   el.innerHTML=`<div class="ob" id="obs"><div class="wrap${moved?' '+dir:''}">${prog}${body}</div><div class="foot"><div>${foot}</div></div></div>`;
 }
+$('#ob').addEventListener('input',e=>{if(e.target.id==='obname'&&ob){ob.name=e.target.value;const b=$('#obn');if(b)b.disabled=!ob.name.trim()}});
+$('#ob').addEventListener('keydown',e=>{if(e.target.id==='obname'&&e.key==='Enter'){e.preventDefault();const b=$('#obn');if(b&&!b.disabled)b.click()}});
 $('#ob').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!ob)return;
   const d=t.dataset;const o=$('#obs'),y=o?o.scrollTop:0;let keep=true;
@@ -702,8 +712,8 @@ $('#ob').addEventListener('click',e=>{
   else if(d.ra){ob.rate[d.ra]=+d.rv}
   else if(d.ph){ob.off.has(d.ph)?ob.off.delete(d.ph):ob.off.add(d.ph)}
   else if(d.pick){ob.plan=d.pick}
-  else if(t.id==='obn'){ob.step++;keep=false}
-  else if(t.id==='obb'){ob.step=Math.max(S.on?1:0,ob.step-1);keep=false}
+  else if(t.id==='obn'){if(ob.step===1){const v=ob.name.trim().slice(0,30);if(!v)return;S.name=v;touchProfile();if(ob.nameOnly){obOpen=false;ob=null;renderOb();render(true);toast('Mucho gusto, '+v);return}}ob.step++;keep=false}
+  else if(t.id==='obb'){ob.step=Math.max(S.on?2:0,ob.step-1);keep=false}
   else if(t.id==='obx'){obOpen=false;ob=null;renderOb();return}
   else if(t.id==='obgo'){
     const {L}=plans();const p=L.find(x=>x.id===ob.plan);
@@ -711,7 +721,7 @@ $('#ob').addEventListener('click',e=>{
     for(const h of p.hs){if(ob.off.has(p.id+'|'+h.name)||have.has(h.name.toLowerCase()))continue;S.habits.push({id:uid(),name:h.name,area:h.area,days:[0,1,2,3,4,5,6],created:tk(),arch:null});add++}
     const rate={};ob.sel.forEach(id=>rate[id]=ob.rate[id]||3);
     S.areas=rate;S.plan=p.id;S.on=true;touchProfile();obOpen=false;ob=null;renderOb();tab='hoy';sel=tk();lastP={};lastTot=0;render(true);
-    toast(add?`${add} hábitos listos para hoy`:'Plan guardado');return;
+    toast((add?`${add} hábitos listos para hoy`:'Plan guardado')+(S.name?', '+S.name.trim():''));return;
   }
   else return;
   renderOb();const nn=$('#obs');if(nn)nn.scrollTop=keep?y:0;
@@ -727,6 +737,7 @@ function toast(msg,undo){
 
 function render(anim){
   if(obOpen&&!ob)startOb();
+  else if(!obOpen&&S.on&&!(S.name||'').trim()&&!window.__askedName){window.__askedName=1;startOb(true)}
   if(!obOpen&&ob){ob=null;renderOb()}
   const T=['hoy','explore','stats','habs','perfil'];
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab));
