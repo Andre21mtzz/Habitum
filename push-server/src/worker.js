@@ -38,6 +38,7 @@ async function sha256hex(s) {
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+const validToken = (t) => typeof t === "string" && /^[a-f0-9]{32,64}$/.test(t);
 const clean = (s, n) => String(s == null ? "" : s).slice(0, n);
 
 export class Hub extends DurableObject {
@@ -50,6 +51,8 @@ export class Hub extends DurableObject {
       case "/api/test": return this.test(body);
       case "/api/unsub": return this.unsub(body);
       case "/api/tick": return json(await this.tick());
+      case "/api/widget": return request.method === "POST" ? this.widgetPut(body) : this.widgetGet(url.searchParams.get("t"));
+      case "/api/widget/off": return this.widgetDel(body && body.token);
       default: return json({ error: "not found" }, 404);
     }
   }
@@ -92,6 +95,32 @@ export class Hub extends DurableObject {
     };
     await this.ctx.storage.put(id, rec);
     return json({ ok: true, items: items.length });
+  }
+
+  // Widget (Scriptable): la app guarda su progreso de hoy con una clave privada aleatoria y el widget lo lee.
+  async widgetPut(b) {
+    if (!b || !validToken(b.token) || !b.data || typeof b.data !== "object") return json({ error: "bad request" }, 400);
+    const raw = JSON.stringify(b.data);
+    if (raw.length > 30000) return json({ error: "too large" }, 413);
+    const id = "w:" + (await sha256hex(b.token));
+    if (!(await this.ctx.storage.get(id))) {
+      const all = await this.ctx.storage.list({ prefix: "w:" });
+      if (all.size >= MAX_SUBS) return json({ error: "too many widgets" }, 429);
+    }
+    await this.ctx.storage.put(id, { data: b.data, at: Date.now() });
+    return json({ ok: true });
+  }
+
+  async widgetGet(token) {
+    if (!validToken(token)) return json({ error: "bad token" }, 400);
+    const rec = await this.ctx.storage.get("w:" + (await sha256hex(token)));
+    if (!rec) return json({ error: "not found" }, 404);
+    return json({ ok: true, at: rec.at, ...rec.data });
+  }
+
+  async widgetDel(token) {
+    if (validToken(token)) await this.ctx.storage.delete("w:" + (await sha256hex(token)));
+    return json({ ok: true });
   }
 
   async unsub(b) {
