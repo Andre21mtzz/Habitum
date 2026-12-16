@@ -226,6 +226,7 @@ nav.tabs button[aria-current=true]{color:#fff}
 .refl textarea:focus{outline:none}
 .refl textarea{background:transparent;border-radius:0;font:inherit;font-size:17px;min-height:84px;padding:6px 16px 0;resize:none;display:block}
 .tin{font:inherit;font-size:17px;color:var(--blue);background:var(--g3);border-radius:8px;padding:5px 10px;width:auto}
+.tin[data-rat],#rft{flex:none;max-width:124px;font-size:16px;padding:5px 8px}
 .steps2{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
 .steps2 li{counter-increment:s;display:flex;gap:12px;font-size:15px;line-height:1.4}
 .steps2 li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--g3);display:grid;place-items:center;font-size:13px;font-weight:700}
@@ -313,6 +314,8 @@ const AREAS=[
 const A=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 const WHY={"Caminar 30 minutos": "La OMS pide 150 minutos a la semana; caminar 30 al día ya lo cumple.", "Llegar a 7 mil pasos": "Desde unos 7 mil pasos diarios el riesgo de muerte temprana baja mucho.", "Fuerza 20 minutos: sentadillas y lagartijas": "La OMS recomienda fuerza 2 o más días por semana para músculo y huesos.", "Tomar un vaso de agua al despertar": "Anclarlo a algo que ya haces lo vuelve automático.", "Estirar 10 minutos": "Menos rigidez y menos dolor de espalda al estar sentado.", "Usar escaleras en vez de elevador": "Movimiento extra sin apartar tiempo.", "Salir al sol 10 minutos en la mañana": "La luz de la mañana ajusta tu reloj interno y mejora el ánimo.", "Escribir 3 cosas buenas del día": "Practicar gratitud se asocia con mejor ánimo y menos estrés.", "Respirar lento 5 minutos": "Respirar despacio baja la activación del estrés en minutos.", "Primeros 30 minutos sin celular": "Empiezas el día con tu atención, no con la de otros.", "Escribir lo que sientes 5 minutos": "La escritura expresiva ayuda a procesar lo que pesa.", "Caminar 10 minutos sin audífonos": "Moverte y desconectar es de lo más eficaz contra la ansiedad.", "Hacerte preguntas de lo que viste hoy": "Intentar recordar sin ver los apuntes es la técnica de estudio más eficaz.", "Repasar temas de días pasados": "Repasar en días separados hace que se te quede mucho más.", "Estudiar 25 minutos sin celular": "Bloques cortos sin distracciones rinden más que horas a medias.", "Revisar tareas y fechas de entrega": "Evitas sorpresas y el estrés de última hora.", "Explicar un tema en voz alta": "Explicarlo como si enseñaras muestra lo que aún no entiendes.", "Preparar la mochila la noche anterior": "Una decisión menos en la mañana.", "Despertar a la misma hora": "Un horario regular es de lo que más mejora la calidad del sueño.", "Sin pantallas 30 minutos antes de dormir": "La luz y los estímulos de la pantalla retrasan el sueño.", "Acostarte antes de las 11:30": "Dormir 7 a 9 horas es lo que la mayoría necesita.", "Sin cafeína después de las 2 pm": "La cafeína sigue activa en tu cuerpo unas 6 horas.", "Cuarto oscuro, fresco y callado": "Tu cuerpo duerme más profundo con poca luz y algo de frío.", "Siesta de máximo 20 minutos": "Siestas cortas recargan sin quitarte el sueño de la noche.", "Verdura en la comida y la cena": "La OMS recomienda al menos 400 g de frutas y verduras al día.", "Comer una fruta": "Fibra y dulce natural en lugar de un antojo procesado.", "Cero refresco o bebidas azucaradas": "Es el cambio con más efecto en azúcar y peso.", "Proteína en el desayuno": "Te mantiene lleno más tiempo y reduce antojos.", "Comer sin pantalla y despacio": "Notas cuando ya estás lleno y comes menos de más.", "Cocinar en casa": "Controlas qué comes y gastas menos.", "Anotar los gastos del día": "Ver en qué se va tu dinero es el primer paso para controlarlo.", "Ahorrar algo hoy, aunque sea poco": "El hábito de ahorrar importa más que la cantidad.", "Esperar 24 horas antes de una compra no planeada": "La mayoría de los antojos de compra se pasan en un día.", "Revisar tu saldo": "Saber cuánto tienes evita sustos y cargos olvidados.", "Cero gastos hormiga hoy": "Los gastos pequeños de cada día suman mucho al mes.", "Leer 10 minutos de finanzas": "Entender el dinero te hace decidir mejor.", "Mandar mensaje a alguien que quieres": "Las relaciones se mantienen con contactos pequeños y frecuentes.", "Comer sin celular con alguien": "La atención completa es lo que hace sentir cercana a la gente.", "Llamar a tu familia": "Oír la voz conecta más que un texto.", "Agradecerle algo a alguien": "Dar las gracias fortalece la relación y te hace sentir bien.", "Escuchar sin interrumpir": "Escuchar de verdad es la base de una buena plática.", "Ver a un amigo en persona": "Pasar tiempo juntos en persona protege contra la soledad.", "Planear el día en 5 minutos": "Elegir tus 3 prioridades antes de empezar evita que el día te lleve.", "Hacer primero lo más difícil": "Tu energía y enfoque suelen ser mayores al inicio.", "Bloque de 50 minutos sin notificaciones": "Cada interrupción cuesta minutos para volver a concentrarte.", "Tender la cama": "Un logro pequeño al empezar el día te da inercia.", "Cerrar el día con los pendientes de mañana": "Sacarlos de tu cabeza te deja descansar mejor.", "Dejar el escritorio ordenado": "Mañana empiezas sin fricción.", "Hacer 1 lección de inglés": "Un poco diario gana a mucho de vez en cuando.", "Leer 15 minutos": "15 minutos al día son más de 20 libros al año.", "Aprender algo nuevo 15 minutos": "Mantener la mente aprendiendo la hace más ágil.", "Escribir una reflexión corta": "Revisar tu día te ayuda a aprender de él.", "Practicar una habilidad 20 minutos": "La práctica constante y enfocada es lo que te hace mejorar.", "Escuchar un podcast que te enseñe": "Convierte traslados en tiempo de aprendizaje."};
 const HDAYS={"Fuerza 20 minutos: sentadillas y lagartijas": [0, 2, 4], "Ver a un amigo en persona": [5]};
+const REMAT={"Caminar 30 minutos": "18:00", "Llegar a 7 mil pasos": "19:00", "Fuerza 20 minutos: sentadillas y lagartijas": "18:30", "Tomar un vaso de agua al despertar": "07:00", "Estirar 10 minutos": "21:00", "Usar escaleras en vez de elevador": "09:00", "Salir al sol 10 minutos en la mañana": "08:00", "Escribir 3 cosas buenas del día": "21:30", "Respirar lento 5 minutos": "14:00", "Primeros 30 minutos sin celular": "07:00", "Escribir lo que sientes 5 minutos": "21:00", "Caminar 10 minutos sin audífonos": "17:00", "Hacerte preguntas de lo que viste hoy": "20:00", "Repasar temas de días pasados": "19:00", "Estudiar 25 minutos sin celular": "17:00", "Revisar tareas y fechas de entrega": "16:00", "Explicar un tema en voz alta": "19:30", "Preparar la mochila la noche anterior": "21:30", "Despertar a la misma hora": "07:00", "Sin pantallas 30 minutos antes de dormir": "22:30", "Acostarte antes de las 11:30": "23:00", "Sin cafeína después de las 2 pm": "13:30", "Cuarto oscuro, fresco y callado": "22:45", "Siesta de máximo 20 minutos": "15:00", "Verdura en la comida y la cena": "14:00", "Comer una fruta": "11:00", "Cero refresco o bebidas azucaradas": "13:00", "Proteína en el desayuno": "08:00", "Comer sin pantalla y despacio": "14:30", "Cocinar en casa": "19:00", "Anotar los gastos del día": "21:00", "Ahorrar algo hoy, aunque sea poco": "12:00", "Esperar 24 horas antes de una compra no planeada": "12:30", "Revisar tu saldo": "09:00", "Cero gastos hormiga hoy": "10:00", "Leer 10 minutos de finanzas": "20:30", "Mandar mensaje a alguien que quieres": "13:00", "Comer sin celular con alguien": "15:00", "Llamar a tu familia": "19:00", "Agradecerle algo a alguien": "18:00", "Escuchar sin interrumpir": "17:30", "Ver a un amigo en persona": "12:00", "Planear el día en 5 minutos": "07:30", "Hacer primero lo más difícil": "09:00", "Bloque de 50 minutos sin notificaciones": "10:00", "Tender la cama": "07:15", "Cerrar el día con los pendientes de mañana": "21:00", "Dejar el escritorio ordenado": "20:00", "Hacer 1 lección de inglés": "19:00", "Leer 15 minutos": "22:00", "Aprender algo nuevo 15 minutos": "18:00", "Escribir una reflexión corta": "21:30", "Practicar una habilidad 20 minutos": "17:00", "Escuchar un podcast que te enseñe": "08:30"};
+const remFor=n=>({t:'time',at:REMAT[n]||'20:00',msg:''});
 const hdays=n=>(HDAYS[n]||[0,1,2,3,4,5,6]).slice();
 const RATE=['Muy mal','Mal','Regular','Bien','Muy bien'];
 const DL=['L','M','M','J','V','S','D'];
@@ -512,6 +515,17 @@ function pushBlock(){
     <p class="cap" style="margin:0 0 12px">Recibe tus recordatorios aunque la app esté cerrada. Solo te avisa si el hábito sigue pendiente.</p>
     <button class="cta" id="pson" style="width:100%"${pushBusy?' disabled':''}>${pushBusy?'Activando…':'Activar notificaciones'}</button></div></div>`;
 }
+function askPush(next){
+  if(!pushOK()||pushOn()||(isIOS&&!standalone())||Notification.permission==='denied'||!live().some(h=>h.rem)){next&&next();return}
+  const sh=$('#sheet');
+  sh.innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-modal="true" aria-label="Activar avisos" style="text-align:center;padding-top:28px">
+   <div style="font-size:44px;line-height:1">🔔</div><h2 style="margin:12px 0 6px;font-size:24px">¿Te aviso a tiempo?</h2>
+   <p class="cap" style="margin:0 auto 20px;max-width:32ch;font-size:15px">Ya puse una hora a cada hábito. Solo te llega aviso si aún no lo haces, y la reflexión a las ${esc(S.reflAt||'20:00')}.</p>
+   <button class="cta" id="apyes" style="width:100%">Activar avisos</button><button class="cta sec" id="apno" style="width:100%;margin-top:10px">Ahora no</button></div></div>`;
+  sh.onclick=async e=>{const t=e.target.closest('button');if(!t&&e.target.id!=='sh')return;
+    if(t&&t.id==='apyes'){t.disabled=true;t.textContent='Activando…';try{await pushEnable();toast('Avisos activados')}catch(err){toast(Notification.permission==='denied'?'Permiso denegado':'No se pudo activar. Prueba en Perfil')}}
+    sh.innerHTML='';sh.onclick=null;next&&next()};
+}
 function sheetNotif(){
   const on=pushOn();
   const items=[{n:'Reflexión del día',t:'time',at:S.reflAt||'20:00',msg:REFL_MSG,refl:1},...live().filter(h=>h.rem).map(h=>({n:h.name,t:h.rem.t,at:h.rem.at,msg:h.rem.msg||defMsg(h),a:h.area}))];
@@ -521,16 +535,26 @@ function sheetNotif(){
    <div class="snav"><span></span><b>Notificaciones</b><button id="shx">Listo</button></div>
    ${pushBlock()}
    <p class="cap" style="margin:${pushOK()?'16px':'4px'} 0 0">${on?'Los avisos “después de tu alarma” se configuran una sola vez con la app Atajos del iPhone.':(pushOK()?'Otra opción, sin activar lo de arriba: crea cada aviso una sola vez con la app Atajos del iPhone.':'Para que te lleguen aunque la app esté cerrada, cada aviso se activa una sola vez con la app Atajos del iPhone. Es gratis y tarda un minuto.')}</p>
-   ${items.map((it,i)=>`<p class="hd">${esc(it.n)}</p><div class="grp">
+   <p class="hd">Tus avisos</p><div class="grp">
+     <div class="cell">${icon('mental')}<span class="t">Reflexión del día</span><input type="time" id="rft" class="tin" value="${esc(S.reflAt||'20:00')}"></div>
+     ${live().map(h=>`<div class="cell">${icon(h.area)}<span class="t">${esc(h.name)}${h.rem&&h.rem.t==='alarm'?'<small>Después de tu alarma</small>':''}</span>${h.rem&&h.rem.t==='time'?`<input type="time" class="tin" data-rat="${h.id}" value="${esc(h.rem.at||'20:00')}" style="margin-right:8px">`:''}<button class="tgb" data-rton="${h.id}" aria-pressed="${!!h.rem}" aria-label="Aviso"><span class="tog"></span></button></div>`).join('')}
+   </div>
+   ${live().some(h=>!h.rem)?'<button class="cta sec" id="rmall" style="width:100%;margin-top:12px">Poner hora sugerida a todos</button>':''}
+   <p class="ft">Cambia cualquier hora aquí mismo. Se guarda sola.</p>
+   ${on?'':`<details style="margin-top:12px"><summary class="link" style="min-height:44px;display:flex;align-items:center">Sin notificaciones: crear avisos con Atajos</summary>`}
+   ${items.map((it,i)=>(on&&it.t!=='alarm')?'':`<p class="hd">${esc(it.n)}</p><div class="grp">
      <div class="cell">${it.a?icon(it.a):icon('mental')}<span class="t">${it.t==='alarm'?'Después de tu alarma':'Todos los días a las '+esc(it.at)}<small>${esc(it.msg)}</small></span>${on&&it.t!=='alarm'?'':`<button class="link" data-cp="${i}" style="min-height:44px">Copiar</button>`}</div>
-     ${it.refl?`<div class="cell"><span class="t">Hora</span><input type="time" id="rft" class="tin" value="${esc(S.reflAt||'20:00')}"></div>`:''}
      ${it.t==='alarm'?`<div class="cell" style="display:block;padding:14px 16px">${alarmSteps}</div>`:(on?'':`<div class="cell" style="display:block;padding:14px 16px">${timeSteps(it.at)}</div>`)}</div>`).join('')}
-   <p class="ft">Para agregar más avisos, edita un hábito y elige Recordatorio.</p>
+   ${on?'':'</details>'}
   </div></div>`;
   const sh=$('#sheet');
-  sh.onchange=e=>{if(e.target.id==='rft'){S.reflAt=e.target.value||'20:00';touchProfile();sheetNotif()}};
+  const again=()=>{const d0=sh.querySelector('[role=dialog]'),y=d0?d0.scrollTop:0,op=!!sh.querySelector('details[open]');sheetNotif();const d=sh.querySelector('[role=dialog]');if(d)d.scrollTop=y;const dt=sh.querySelector('details');if(dt&&op)dt.open=true};
+  sh.onchange=e=>{if(e.target.id==='rft'){S.reflAt=e.target.value||'20:00';touchProfile();toast('Hora guardada')}
+    else if(e.target.dataset.rat){const id=e.target.dataset.rat;S.habits=S.habits.map(x=>x.id===id&&x.rem?Object.assign({},x,{rem:Object.assign({},x.rem,{at:e.target.value||'20:00'})}):x);touchProfile();render();toast('Hora guardada')}};
   sh.onclick=async e=>{const t=e.target.closest('button');
     if(e.target.id==='sh'||(t&&t.id==='shx')){sh.innerHTML='';return}
+    if(t&&t.dataset.rton){const id=t.dataset.rton;S.habits=S.habits.map(x=>x.id===id?Object.assign({},x,{rem:x.rem?null:remFor(x.name)}):x);touchProfile();render();return again()}
+    if(t&&t.id==='rmall'){S.habits=S.habits.map(x=>!x.arch&&!x.rem?Object.assign({},x,{rem:remFor(x.name)}):x);touchProfile();render();toast('Listo, todos con aviso');return again()}
     if(t&&t.dataset.cp!=null){try{await navigator.clipboard.writeText(items[+t.dataset.cp].msg);toast('Mensaje copiado')}catch(err){toast('No se pudo copiar')}}
     if(t&&t.id==='pson'&&!pushBusy){pushBusy=true;sheetNotif();try{await pushEnable();toast('Notificaciones activadas')}catch(err){toast(Notification.permission==='denied'?'Permiso denegado':'No se pudo activar. Intenta de nuevo')}pushBusy=false;sheetNotif()}
     if(t&&t.id==='pstest'&&!pushBusy){pushBusy=true;try{await pushTest();toast('Prueba enviada. Llega en unos segundos')}catch(err){toast('No se pudo enviar la prueba')}pushBusy=false}
@@ -590,7 +614,7 @@ function tgHabit(name){
   const ex=live().find(h=>h.area===exArea&&h.name.toLowerCase()===name.toLowerCase());
   if(ex){const used=Object.values(S.log).some(l=>(l.d||[]).includes(ex.id));
     S.habits=(ex.created===tk()&&!used)?S.habits.filter(x=>x.id!==ex.id):S.habits.map(x=>x.id===ex.id?Object.assign({},x,{arch:tk()}):x);toast('Quitado de tus hábitos')}
-  else{S.habits.push({id:uid(),name,area:exArea,days:hdays(name),created:tk(),arch:null});toast('Agregado a hoy')}
+  else{S.habits.push({id:uid(),name,area:exArea,days:hdays(name),created:tk(),arch:null,rem:remFor(name)});toast('Agregado a hoy')}
   touchProfile();render();
 }
 
@@ -764,7 +788,7 @@ function renderOb(){
     ${L.map(p=>{const on=ob.plan===p.id,k=h=>p.id+'|'+h.name,cnt=p.hs.filter(h=>!ob.off.has(k(h))).length;
       const addA=()=>ob.addArea&&ob.sel.has(ob.addArea)?ob.addArea:([...ob.sel][0]||'otro');
       return `<div class="plan" aria-selected="${on}"><button data-pick="${p.id}"><span class="radio"></span><span class="t"><b>${p.n}</b>${p.id===rec?'<span class="rec">Recomendado</span>':''}<small>${p.d}</small></span><span class="cnt n">${cnt}</span></button>
-      ${on?`<div class="plist">${p.hs.map(h=>`<div class="sw pe${ob.off.has(k(h))?' off':''}">${icon(h.area)}<span class="t"><textarea class="phn" rows="1" data-pe="${esc(k(h))}" maxlength="60" enterkeyhint="done" aria-label="Nombre del hábito">${esc(ob.ed[k(h)]??h.name)}</textarea>${WHY[h.name]&&ob.ed[k(h)]==null?`<small>${esc(WHY[h.name])}</small>`:''}</span><button class="tgb" data-ph="${esc(k(h))}" aria-pressed="${!ob.off.has(k(h))}" aria-label="Incluir"><span class="tog"></span></button></div>`).join('')}
+      ${on?`<div class="plist"><div class="sw pe"><button class="tgb" style="flex:1;justify-content:space-between;text-align:left;gap:12px" data-rmall="1" aria-pressed="${ob.remind!==false}"><span class="t"><b style="font-weight:600">Avisarme de cada hábito</b><small>Con una hora sugerida para cada uno. Solo te avisa si no lo has hecho.</small></span><span class="tog"></span></button></div>${p.hs.map(h=>`<div class="sw pe${ob.off.has(k(h))?' off':''}">${icon(h.area)}<span class="t"><textarea class="phn" rows="1" data-pe="${esc(k(h))}" maxlength="60" enterkeyhint="done" aria-label="Nombre del hábito">${esc(ob.ed[k(h)]??h.name)}</textarea>${WHY[h.name]&&ob.ed[k(h)]==null?`<small>${esc(WHY[h.name])}</small>`:''}${ob.remind!==false&&!ob.off.has(k(h))?`<small style="color:var(--blue)">Aviso ${esc(REMAT[h.name]||'20:00')}</small>`:''}</span><button class="tgb" data-ph="${esc(k(h))}" aria-pressed="${!ob.off.has(k(h))}" aria-label="Incluir"><span class="tog"></span></button></div>`).join('')}
       <div class="sw pe add"><button class="tgb" id="phcyc" aria-label="Cambiar área: ${esc(A[addA()]?A[addA()].n:'')}">${icon(addA())}</button><span class="t"><input class="phn" id="phadd" maxlength="60" placeholder="Agregar uno propio" enterkeyhint="done"></span><button class="link" id="phaddb" style="font-size:26px;font-weight:300;min-width:44px;min-height:44px">+</button></div></div>`:''}</div>`}).join('')}
     <p class="ft">Consejo de <i>Hábitos atómicos</i> y <i>Tiny Habits</i>: empieza pequeño y ancla cada hábito a algo que ya haces ("después de lavarme los dientes…"). Si un día no puedes, haz la versión de 2 minutos para no romper el ritmo. Después puedes cambiar todo cuando quieras.</p>`;
     foot=`<button class="cta sec" id="obb">Atrás</button><button class="cta" id="obgo">Empezar</button>`;
@@ -785,6 +809,7 @@ $('#ob').addEventListener('click',e=>{
   else if(d.ra){ob.rate[d.ra]=+d.rv}
   else if(d.ph){ob.off.has(d.ph)?ob.off.delete(d.ph):ob.off.add(d.ph)}
   else if(d.pick){ob.plan=d.pick}
+  else if(d.rmall){ob.remind=ob.remind===false}
   else if(t.id==='phaddb'){obAddOwn();return}
   else if(t.id==='phcyc'){const a=[...ob.sel],cur=ob.addArea&&ob.sel.has(ob.addArea)?ob.addArea:a[0];ob.addArea=a[(a.indexOf(cur)+1)%a.length];const pv=$('#phadd').value;renderOb();const i=$('#phadd');if(i)i.value=pv;toast('Área: '+A[ob.addArea].n);return}
   else if(t.id==='obn'){if(ob.step===1){const v=ob.name.trim().slice(0,30);if(!v)return;S.name=v;touchProfile();if(ob.nameOnly){obOpen=false;ob=null;renderOb();render(true);toast('Mucho gusto, '+v);if(!localStorage.getItem('habitum.tour'))setTimeout(startTour,1200);return}}ob.step++;keep=false}
@@ -793,10 +818,10 @@ $('#ob').addEventListener('click',e=>{
   else if(t.id==='obgo'){
     const {L}=plans();const p=L.find(x=>x.id===ob.plan);
     const have=new Set(live().map(h=>h.name.toLowerCase()));let add=0;
-    for(const h of p.hs){const kk=p.id+'|'+h.name,nm=((ob.ed[kk]??h.name)+'').trim();if(ob.off.has(kk)||!nm||have.has(nm.toLowerCase()))continue;have.add(nm.toLowerCase());S.habits.push({id:uid(),name:nm,area:h.area,days:hdays(h.name),created:tk(),arch:null});add++}
+    for(const h of p.hs){const kk=p.id+'|'+h.name,nm=((ob.ed[kk]??h.name)+'').trim();if(ob.off.has(kk)||!nm||have.has(nm.toLowerCase()))continue;have.add(nm.toLowerCase());S.habits.push({id:uid(),name:nm,area:h.area,days:hdays(h.name),created:tk(),arch:null,rem:ob.remind===false?null:remFor(h.name)});add++}
     const rate={};ob.sel.forEach(id=>rate[id]=ob.rate[id]||3);
     S.areas=rate;S.plan=p.id;S.on=true;touchProfile();obOpen=false;ob=null;renderOb();tab='hoy';sel=tk();lastP={};lastTot=0;render(true);
-    toast((add?`${add} hábitos listos para hoy`:'Plan guardado')+(S.name?', '+S.name.trim():''));if(!localStorage.getItem('habitum.tour'))setTimeout(startTour,900);return;
+    toast((add?`${add} hábitos listos para hoy`:'Plan guardado')+(S.name?', '+S.name.trim():''));setTimeout(()=>askPush(()=>{if(!localStorage.getItem('habitum.tour'))startTour()}),900);return;
   }
   else return;
   renderOb();const nn=$('#obs');if(nn)nn.scrollTop=keep?y:0;
@@ -877,7 +902,7 @@ $('#view').addEventListener('click',e=>{
   if(d.tg!=null)return tgHabit(d.tg);
   if(t.id==='newin')return sheetHabit(null,exArea);
   if(d.edit)return sheetHabit(S.habits.find(h=>h.id===d.edit));
-  if(d.add){S.habits.push({id:uid(),name:d.add,area:d.area,days:hdays(d.add),created:tk(),arch:null});touchProfile();render();return toast('Agregado a hoy')}
+  if(d.add){S.habits.push({id:uid(),name:d.add,area:d.area,days:hdays(d.add),created:tk(),arch:null,rem:remFor(d.add)});touchProfile();render();return toast('Agregado a hoy')}
   if(t.id==='redo')return startOb();
   if(t.id==='tourbtn')return startTour();
   if(t.id==='notif')return sheetNotif();
