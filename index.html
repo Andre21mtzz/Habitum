@@ -336,7 +336,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const blank=()=>({v:1,on:false,areas:{},plan:null,habits:[],log:{},t:0,reflAt:'20:00'});
 let S=blank();
 try{const r=JSON.parse(localStorage.getItem(LS));if(r&&r.v===1)S=Object.assign(blank(),r)}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(typeof pushLater==='function')pushLater()};
 let tab='hoy',sel=tk(),range='sem',off=0,lastP={},obOpen=!S.on,ob=null,sync='local';
 
 const active=(h,k)=>h.created<=k&&(!h.arch||h.arch>k)&&h.days.includes(wd(fromKey(k)));
@@ -452,24 +452,84 @@ function toggle(id){
   try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
   if(!before&&day(k).g)setTimeout(celebrate,700);
 }
+/* notificaciones push (servidor Habitum en Cloudflare) */
+const PUSH_API='https://habitum-push.andrefabianmm.workers.dev';
+const PK='habitum.push';
+const REFL_MSG='Deja tu reflexión: ¿qué te gustó de hoy?';
+const pushOK=()=>!window.claude&&location.protocol==='https:'&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushOn=()=>{try{return pushOK()&&localStorage.getItem(PK)==='on'&&Notification.permission==='granted'}catch(e){return false}};
+const u8=b=>{const s=b.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+function pushItems(){
+  return [{id:'refl',at:S.reflAt||'20:00',days:[0,1,2,3,4,5,6],title:'Habitum',body:REFL_MSG},
+   ...live().filter(h=>h.rem&&h.rem.t==='time'&&h.rem.at).map(h=>({id:h.id,at:h.rem.at,days:h.days,title:h.name,body:h.rem.msg||defMsg(h)}))];
+}
+async function pushSub(){const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+async function pushSync(){
+  const sub=await pushSub();if(!sub)throw new Error('nosub');
+  const k=tk(),l=S.log[k]||{};
+  const r=await fetch(PUSH_API+'/api/sync',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    sub:sub.toJSON(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Mexico_City',items:pushItems(),
+    done:{date:k,ids:[...doneSet(k)],refl:!!(l.r&&String(l.r).trim())}})});
+  if(!r.ok)throw new Error('sync '+r.status);
+}
+let pt=null;
+function pushLater(){if(!pushOn())return;clearTimeout(pt);pt=setTimeout(()=>{pt=null;pushSync().catch(()=>{})},400)}
+function pushFlush(){if(pt){clearTimeout(pt);pt=null;pushSync().catch(()=>{})}}
+async function pushEnable(){
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted')throw new Error('denied');
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){const kr=await fetch(PUSH_API+'/api/key');const {key}=await kr.json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)})}
+  localStorage.setItem(PK,'on');await pushSync();
+}
+async function pushOff(){
+  localStorage.setItem(PK,'off');
+  try{const sub=await pushSub();if(sub){await fetch(PUSH_API+'/api/unsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}}catch(e){}
+}
+async function pushTest(){
+  const sub=await pushSub();if(!sub)throw new Error('nosub');await pushSync();
+  const r=await fetch(PUSH_API+'/api/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});
+  if(!r.ok)throw new Error('test '+r.status);
+}
+let pushBusy=false;
+function pushBlock(){
+  if(!pushOK())return '';
+  if(isIOS&&!standalone())return `<p class="hd">Avisos automáticos</p><div class="grp"><div class="cell"><span class="t">Abre Habitum desde el ícono de tu pantalla de inicio<small>En iPhone, las notificaciones solo funcionan con la app instalada en Inicio.</small></span></div></div>`;
+  if(Notification.permission==='denied')return `<p class="hd">Avisos automáticos</p><div class="grp"><div class="cell"><span class="t">Notificaciones bloqueadas<small>Actívalas en Ajustes del iPhone, Notificaciones, Habitum. Luego vuelve aquí.</small></span></div></div>`;
+  if(pushOn())return `<p class="hd">Avisos automáticos</p><div class="grp">
+    <div class="cell"><span class="t">Activados<small>Te llegan a la hora de cada recordatorio, solo si ese hábito sigue pendiente. Funcionan con la app cerrada.</small></span><span class="v" style="color:#30d158">●</span></div>
+    <button class="cell link" id="pstest" style="min-height:44px"${pushBusy?' disabled':''}>Enviar notificación de prueba</button>
+    <button class="cell danger" id="psoff" style="min-height:44px">Desactivar</button></div>`;
+  return `<p class="hd">Avisos automáticos</p><div class="grp"><div class="cell" style="display:block;padding:14px 16px">
+    <p class="cap" style="margin:0 0 12px">Recibe tus recordatorios aunque la app esté cerrada. Solo te avisa si el hábito sigue pendiente.</p>
+    <button class="cta" id="pson" style="width:100%"${pushBusy?' disabled':''}>${pushBusy?'Activando…':'Activar notificaciones'}</button></div></div>`;
+}
 function sheetNotif(){
-  const items=[{n:'Reflexión del día',t:'time',at:S.reflAt||'20:00',msg:'Deja tu reflexión: ¿qué te gustó de hoy?',refl:1},...live().filter(h=>h.rem).map(h=>({n:h.name,t:h.rem.t,at:h.rem.at,msg:h.rem.msg||defMsg(h),a:h.area}))];
+  const on=pushOn();
+  const items=[{n:'Reflexión del día',t:'time',at:S.reflAt||'20:00',msg:REFL_MSG,refl:1},...live().filter(h=>h.rem).map(h=>({n:h.name,t:h.rem.t,at:h.rem.at,msg:h.rem.msg||defMsg(h),a:h.area}))];
   const timeSteps=at=>`<ol class="steps2"><li>Abre la app Atajos y ve a Automatización.</li><li>Toca + y elige Hora del día. Pon ${esc(at)}, Diariamente, y Ejecutar inmediatamente.</li><li>Agrega la acción Mostrar notificación y pega el mensaje.</li></ol>`;
   const alarmSteps=`<ol class="steps2"><li>Abre la app Atajos y ve a Automatización.</li><li>Toca + y elige Alarma. Marca Se detiene, la alarma de despertar, y Ejecutar inmediatamente.</li><li>Agrega la acción Mostrar notificación y pega el mensaje.</li></ol>`;
   $('#sheet').innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-modal="true" aria-label="Notificaciones">
    <div class="snav"><span></span><b>Notificaciones</b><button id="shx">Listo</button></div>
-   <p class="cap" style="margin:4px 0 0">Para que te lleguen aunque la app esté cerrada, cada aviso se activa una sola vez con la app Atajos del iPhone. Es gratis y tarda un minuto.</p>
+   ${pushBlock()}
+   <p class="cap" style="margin:${pushOK()?'16px':'4px'} 0 0">${on?'Los avisos “después de tu alarma” se configuran una sola vez con la app Atajos del iPhone.':(pushOK()?'Otra opción, sin activar lo de arriba: crea cada aviso una sola vez con la app Atajos del iPhone.':'Para que te lleguen aunque la app esté cerrada, cada aviso se activa una sola vez con la app Atajos del iPhone. Es gratis y tarda un minuto.')}</p>
    ${items.map((it,i)=>`<p class="hd">${esc(it.n)}</p><div class="grp">
-     <div class="cell">${it.a?icon(it.a):icon('mental')}<span class="t">${it.t==='alarm'?'Después de tu alarma':'Todos los días a las '+esc(it.at)}<small>${esc(it.msg)}</small></span><button class="link" data-cp="${i}" style="min-height:44px">Copiar</button></div>
+     <div class="cell">${it.a?icon(it.a):icon('mental')}<span class="t">${it.t==='alarm'?'Después de tu alarma':'Todos los días a las '+esc(it.at)}<small>${esc(it.msg)}</small></span>${on&&it.t!=='alarm'?'':`<button class="link" data-cp="${i}" style="min-height:44px">Copiar</button>`}</div>
      ${it.refl?`<div class="cell"><span class="t">Hora</span><input type="time" id="rft" class="tin" value="${esc(S.reflAt||'20:00')}"></div>`:''}
-     <div class="cell" style="display:block;padding:14px 16px">${it.t==='alarm'?alarmSteps:timeSteps(it.at)}</div></div>`).join('')}
-   <p class="ft">Para agregar más avisos, edita un hábito y elige Recordatorio. En la versión nativa estos avisos serán automáticos.</p>
+     ${it.t==='alarm'?`<div class="cell" style="display:block;padding:14px 16px">${alarmSteps}</div>`:(on?'':`<div class="cell" style="display:block;padding:14px 16px">${timeSteps(it.at)}</div>`)}</div>`).join('')}
+   <p class="ft">Para agregar más avisos, edita un hábito y elige Recordatorio.</p>
   </div></div>`;
   const sh=$('#sheet');
   sh.onchange=e=>{if(e.target.id==='rft'){S.reflAt=e.target.value||'20:00';touchProfile();sheetNotif()}};
   sh.onclick=async e=>{const t=e.target.closest('button');
     if(e.target.id==='sh'||(t&&t.id==='shx')){sh.innerHTML='';return}
-    if(t&&t.dataset.cp!=null){try{await navigator.clipboard.writeText(items[+t.dataset.cp].msg);toast('Mensaje copiado')}catch(err){toast('No se pudo copiar')}}};
+    if(t&&t.dataset.cp!=null){try{await navigator.clipboard.writeText(items[+t.dataset.cp].msg);toast('Mensaje copiado')}catch(err){toast('No se pudo copiar')}}
+    if(t&&t.id==='pson'&&!pushBusy){pushBusy=true;sheetNotif();try{await pushEnable();toast('Notificaciones activadas')}catch(err){toast(Notification.permission==='denied'?'Permiso denegado':'No se pudo activar. Intenta de nuevo')}pushBusy=false;sheetNotif()}
+    if(t&&t.id==='pstest'&&!pushBusy){pushBusy=true;try{await pushTest();toast('Prueba enviada. Llega en unos segundos')}catch(err){toast('No se pudo enviar la prueba')}pushBusy=false}
+    if(t&&t.id==='psoff'){await pushOff();toast('Notificaciones desactivadas');sheetNotif()}};
 }
 function celebrate(){
   const x=day(sel);
@@ -791,7 +851,7 @@ if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){t
 $('#gold').addEventListener('click',e=>{if(e.target.id==='gok'||e.target.id==='gov')$('#gold').innerHTML=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').innerHTML='';$('#gold').innerHTML=''}});
 let dayNow=tk();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=tk();if(n!==dayNow){if(sel===dayNow)sel=n;dayNow=n;lastP={}}render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pushFlush();return}pushLater();const n=tk();if(n!==dayNow){if(sel===dayNow)sel=n;dayNow=n;lastP={}}render()});
 
 function hashGo(){if(location.hash==='#reflexion'){tab='hoy';sel=tk();render(true);setTimeout(()=>{const r=$('#rf');if(r){r.scrollIntoView({block:'center'});r.focus()}},400)}}
 window.addEventListener('hashchange',hashGo);
@@ -801,6 +861,7 @@ window.addEventListener('hashchange',hashGo);
 render(true);
 hashGo();
 initDb();
+pushLater();
 }
 </script>
 </body>
