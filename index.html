@@ -351,7 +351,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const blank=()=>({v:1,on:false,areas:{},plan:null,habits:[],log:{},t:0,reflAt:'20:00'});
 let S=blank();
 try{const r=JSON.parse(localStorage.getItem(LS));if(r&&r.v===1)S=Object.assign(blank(),r)}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(typeof pushLater==='function')pushLater()};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(typeof pushLater==='function')pushLater();if(typeof widgetLater==='function')widgetLater()};
 let tab='hoy',sel=tk(),range='sem',off=0,lastP={},obOpen=!S.on,ob=null,sync='local';
 
 const active=(h,k)=>h.created<=k&&(!h.arch||h.arch>k)&&h.days.includes(wd(fromKey(k)));
@@ -573,6 +573,45 @@ function askPush(next){
     if(t&&t.id==='apyes'){t.disabled=true;t.textContent='Activando…';try{await pushEnable();toast('Avisos activados')}catch(err){toast(Notification.permission==='denied'?'Permiso denegado':'No se pudo activar. Prueba en Perfil')}}
     sh.innerHTML='';sh.onclick=null;next&&next()};
 }
+/* widget (app Scriptable): la app guarda tu progreso de hoy con una clave privada y el widget lo lee */
+const WK='habitum.wtoken';
+const wTok=()=>{try{return localStorage.getItem(WK)}catch(e){return null}};
+function widgetData(){const k=tk(),d=doneSet(k);const c=cons(live());
+  return{v:1,date:k,cons:c==null?null:Math.round(c*100)/100,habits:live().map(h=>{const g=h.goal>1,n=g?cntOf(k,h.id):0;
+    return{n:h.name,c:area(h.area).c,days:h.days,created:h.created,d:d.has(h.id),p:g?Math.min(1,n/h.goal):(d.has(h.id)?1:0),t:g?cntTxt(h,n):'',t0:g?cntTxt(h,0):''}})}}
+async function widgetSync(){const t=wTok();if(!t||window.claude)return;
+  const r=await fetch(PUSH_API+'/api/widget',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,data:widgetData()})});
+  if(!r.ok)throw new Error('widget '+r.status)}
+let wt=null;
+function widgetLater(){if(!wTok())return;clearTimeout(wt);wt=setTimeout(()=>{wt=null;widgetSync().catch(()=>{})},500)}
+function widgetFlush(){if(wt){clearTimeout(wt);wt=null;widgetSync().catch(()=>{})}}
+let wScript=null;
+async function widgetScript(){if(wScript)return wScript;const r=await fetch('widget/habitum-widget.js',{cache:'no-cache'});if(!r.ok)throw new Error('script');wScript=await r.text();return wScript}
+function sheetWidget(){
+  const t=wTok();if(t)widgetScript().catch(()=>{});
+  $('#sheet').innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-modal="true" aria-label="Widget">
+   <div class="snav"><span></span><b>Widget</b><button id="shx">Listo</button></div>
+   <p class="cap" style="margin:4px 0 0">Ve tu anillo de hoy y lo que te falta directo en tu pantalla de inicio. Se hace con la app gratis Scriptable. Para marcar hábitos, toca el widget y se abre Habitum.</p>
+   ${t?`<p class="hd">Instálalo (una sola vez)</p><div class="grp"><div class="cell" style="display:block;padding:14px 16px"><ol class="steps2">
+     <li><span>Instala <a class="link" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a> desde el App Store. Es gratis.</span></li>
+     <li><span>Toca <b>Copiar script</b> aquí abajo.</span></li>
+     <li><span>Abre Scriptable, toca <b>+</b> arriba a la derecha y pega. Toca el título arriba, ponle <b>Habitum</b> y toca Done.</span></li>
+     <li><span>En tu pantalla de inicio deja presionado un espacio vacío, toca <b>Editar</b> y luego <b>Añadir widget</b>. Busca Scriptable, elige el tamaño y toca Añadir widget.</span></li>
+     <li><span>Deja presionado el widget nuevo, toca <b>Editar widget</b> y en Script elige <b>Habitum</b>.</span></li></ol>
+     <button class="cta" id="wcopy" style="width:100%;margin-top:16px">Copiar script</button></div></div>
+     <p class="ft">El script lleva tu clave privada: no lo compartas. El widget se actualiza solo cada 15 minutos aproximadamente (el iPhone decide el momento exacto).</p>
+     <div class="grp" style="margin-top:20px"><button class="cell danger" id="woff" style="justify-content:center">Desactivar widget</button></div>`
+   :`<div class="grp" style="margin-top:16px"><div class="cell" style="display:block;padding:14px 16px"><button class="cta" id="won" style="width:100%">Activar widget</button></div></div>`}
+  </div></div>`;
+  const sh=$('#sheet');sh.onchange=null;
+  sh.onclick=async e=>{const b=e.target.closest('button');
+    if(e.target.id==='sh'||(b&&b.id==='shx')){sh.innerHTML='';return}
+    if(!b)return;
+    if(b.id==='won'){const a=new Uint8Array(16);crypto.getRandomValues(a);const tok=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+      try{localStorage.setItem(WK,tok);await widgetSync();toast('Widget activado');}catch(err){localStorage.removeItem(WK);toast('No se pudo activar. Revisa tu internet')}sheetWidget();return}
+    if(b.id==='wcopy'){try{const code='const HABITUM_TOKEN = "'+wTok()+'";\n'+(wScript||await widgetScript());await navigator.clipboard.writeText(code);toast('Script copiado. Ahora ábrelo en Scriptable')}catch(err){toast('No se pudo copiar. Intenta otra vez')}return}
+    if(b.id==='woff'){const tok=wTok();localStorage.removeItem(WK);try{await fetch(PUSH_API+'/api/widget/off',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok})})}catch(err){}toast('Widget desactivado');sheetWidget();render()}};
+}
 function sheetNotif(){
   const on=pushOn();
   const items=[{n:'Reflexión del día',t:'time',at:S.reflAt||'20:00',msg:REFL_MSG,refl:1},...live().filter(h=>h.rem).map(h=>({n:h.name,t:(h.rem.t==='every'||h.rem.t==='wake')?'time':h.rem.t,at:h.rem.t==='every'?slots(h.rem).join(', '):h.rem.t==='wake'?hm((mn(wakeAt(false))+(+h.rem.off||0))%1440):h.rem.at,msg:h.rem.msg||defMsg(h),a:h.area}))];
@@ -632,6 +671,7 @@ function vPerfil(){
   ${ars?`<p class="hd">Mis áreas</p><div class="grp">${ars}</div>`:''}
   <p class="hd">Ajustes</p><div class="grp">
    <button class="cell" id="notif"><span class="t">Notificaciones y recordatorios</span><span class="v">${live().filter(h=>h.rem).length+1}</span>${chev}</button>
+   <button class="cell" id="widget"><span class="t">Widget en tu pantalla de inicio</span><span class="v">${wTok()?'Activo':''}</span>${chev}</button>
    <button class="cell" id="tourbtn"><span class="t">Ver recorrido rápido</span>${chev}</button>
    <button class="cell" id="redo"><span class="t">Elegir áreas y plan otra vez</span>${chev}</button>
    <button class="cell" id="copy"><span class="t">Copiar respaldo</span>${chev}</button>
@@ -977,6 +1017,7 @@ $('#view').addEventListener('click',e=>{
   if(t.id==='redo')return startOb();
   if(t.id==='tourbtn')return startTour();
   if(t.id==='notif')return sheetNotif();
+  if(t.id==='widget')return sheetWidget();
   if(t.id==='reset'){if(!resetArm){resetArm=true;render();setTimeout(()=>{if(resetArm){resetArm=false;if(tab==='perfil')render()}},4000);return}
     resetArm=false;const prev=clone(S);const keys=Object.keys(S.log);S=blank();S.t=Date.now();saveLocal();mark('app/main');keys.forEach(k=>{mark('months/'+k.slice(0,7))});
     tab='hoy';sel=tk();ob=null;obOpen=true;render(true);
@@ -995,7 +1036,7 @@ if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){t
 $('#gold').addEventListener('click',e=>{if(e.target.id==='gok'||e.target.id==='gov')$('#gold').innerHTML=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').innerHTML='';$('#gold').innerHTML=''}});
 let dayNow=tk();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pushFlush();return}pushLater();const n=tk();if(n!==dayNow){if(sel===dayNow)sel=n;dayNow=n;lastP={}}render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pushFlush();widgetFlush();return}pushLater();const n=tk();if(n!==dayNow){if(sel===dayNow)sel=n;dayNow=n;lastP={}}render()});
 
 function hashGo(){if(location.hash==='#reflexion'){tab='hoy';sel=tk();render(true);setTimeout(()=>{const r=$('#rf');if(r){r.scrollIntoView({block:'center'});r.focus()}},400)}}
 window.addEventListener('hashchange',hashGo);
@@ -1018,7 +1059,7 @@ migrate();
 render(true);
 hashGo();
 initDb();
-pushLater();
+pushLater();widgetLater();
 }
 </script>
 </body>
