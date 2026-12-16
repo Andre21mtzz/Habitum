@@ -389,7 +389,7 @@ async function initDb(){
     const m=await db.doc('app/main').get();
     const ms=await db.collection('months').get();
     if(m.exists){const r=m.data();
-      if((r.t||0)>(S.t||0)){S.on=!!r.on;S.areas=clone(r.areas||{});S.plan=r.plan||null;S.habits=clone(r.habits||[]);S.reflAt=r.reflAt||'20:00';S.name=r.name||'';S.wake=r.wake||'07:00';S.wakeWE=r.wakeWE||null;S.t=r.t;obOpen=!S.on;if(ob&&ob.nameOnly&&S.name.trim()){obOpen=false;ob=null;renderOb()}}
+      if((r.t||0)>(S.t||0)){S.on=!!r.on;S.areas=clone(r.areas||{});S.plan=r.plan||null;S.habits=clone(r.habits||[]);S.reflAt=r.reflAt||'20:00';S.name=r.name||'';S.wake=r.wake||'07:00';S.wakeWE=r.wakeWE||null;S.t=r.t;obOpen=!S.on;try{migrate()}catch(e){}if(ob&&ob.nameOnly&&S.name.trim()){obOpen=false;ob=null;renderOb()}}
       else if((S.t||0)>(r.t||0))pend.add('app/main')}
     else if(S.t&&!(m.metadata&&m.metadata.fromCache))pend.add('app/main');
     const seen=new Set();
@@ -980,6 +980,15 @@ window.addEventListener('hashchange',hashGo);
 {const sp=document.getElementById('splash');const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const hide=()=>{if(!sp||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),550)};
  setTimeout(hide,rm?600:2300);if(sp)sp.addEventListener('click',hide);}
+function migrate(){let ch=false;
+  S.habits=S.habits.map(h=>{if(h.mg>=1||h.arch)return h;const n=(h.name||'').toLowerCase();
+    const g=GOALS[h.name]||((/agua/.test(n)&&/vaso|litro/.test(n))?GOALS['Tomar 8 vasos de agua']:null);
+    if(!g)return h;ch=true;const x=Object.assign({},h,{mg:1});
+    if(!(x.goal>1)){x.goal=g.goal;x.unit=g.unit;if(/litro/.test(n)){x.name='Tomar 8 vasos de agua'}}
+    if(!x.rem||x.rem.t!=='every')x.rem=Object.assign({},g.rem);
+    return x});
+  if(ch)touchProfile();}
+migrate();
 render(true);
 hashGo();
 initDb();
