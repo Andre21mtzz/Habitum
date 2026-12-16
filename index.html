@@ -160,7 +160,7 @@ nav.tabs button[aria-current=true]{color:#fff}
 .plan .cnt{color:var(--ink2);font-size:15px}
 .plist{border-top:.5px solid var(--sep);--inset:58px}
 .sw.pe .t{padding:8px 0}.phn{display:block;width:100%;min-height:0;border-radius:0;font-family:inherit;resize:none;overflow:hidden;line-height:1.35;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;padding:4px 0;outline:none;border-bottom:1px dashed transparent}.phn:focus,.phn:focus-visible{outline:none;border-bottom-color:var(--ink3)}.sw.pe small{display:block;color:var(--ink2);font-size:12px;line-height:1.35;margin-top:2px}.sw.pe.off .phn{color:var(--ink3)}.tgb{min-height:44px;display:flex;align-items:center}.phn::placeholder{color:var(--blue)}
-#tour{position:fixed;inset:0;z-index:90}#tour .hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.74);transition:all .35s cubic-bezier(.2,.9,.3,1);pointer-events:none}#tour .tc{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--g1);border:.5px solid rgba(255,255,255,.12);border-radius:20px;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:top .35s cubic-bezier(.2,.9,.3,1);animation:rise .35s both}#tour .tc b{font-size:19px;display:block}#tour .tc p{color:var(--ink2);font-size:15px;line-height:1.45;margin:6px 0 14px}#tour .tr{display:flex;align-items:center;gap:8px}#tour .tr .n{flex:1;color:var(--ink3);font-size:13px}#tour .tr button{min-height:44px;padding:0 18px;border-radius:12px;font-weight:600}#tour #tnext{background:#fff;color:#000}#tour #tskip{color:var(--ink2)}
+#tour{position:fixed;inset:0;z-index:90}#tour .arr{position:fixed;width:24px;height:40px;filter:drop-shadow(0 0 6px rgba(255,214,10,.6));animation:arrb 1s ease-in-out infinite;transition:left .35s,top .35s}#tour .arr.dn{transform:rotate(180deg);animation-name:arrbd}@keyframes arrb{50%{transform:translateY(6px)}}@keyframes arrbd{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(6px)}}#tour .hole{outline:2px solid rgba(255,214,10,.85);outline-offset:0;position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.74);transition:all .35s cubic-bezier(.2,.9,.3,1);pointer-events:none}#tour .tc{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--g1);border:.5px solid rgba(255,255,255,.12);border-radius:20px;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:top .35s cubic-bezier(.2,.9,.3,1);animation:rise .35s both}#tour .tc b{font-size:19px;display:block}#tour .tc p{color:var(--ink2);font-size:15px;line-height:1.45;margin:6px 0 14px}#tour .tr{display:flex;align-items:center;gap:8px}#tour .tr .n{flex:1;color:var(--ink3);font-size:13px}#tour .tr button{min-height:44px;padding:0 18px;border-radius:12px;font-weight:600}#tour #tnext{background:#fff;color:#000}#tour #tskip{color:var(--ink2)}
 .sw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:50px;padding:0 16px;position:relative;font-size:15px}
 .sw .t{flex:1;padding:10px 0}
 .tog{width:51px;height:31px;border-radius:31px;background:var(--g3);position:relative;flex:none;transition:background .2s}
@@ -821,14 +821,16 @@ function showTour(){
   if(!st)return endTour();
   const tg=document.querySelector(st.q);
   if(!tg.closest('nav'))tg.scrollIntoView({block:'center',behavior:'instant'});
-  let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';el.innerHTML='<div class="hole"></div><div class="tc" role="dialog" aria-live="polite"></div>';document.body.appendChild(el);
+  let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';el.innerHTML='<div class="hole"></div><svg class="arr" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 38V4M3 13l9-9 9 9" fill="none" stroke="#ffd60a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="tc" role="dialog" aria-live="polite"></div>';document.body.appendChild(el);
     el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tskip')return endTour();if(b.id==='tnext'){tourI++;tourI>=TOUR.length?endTour():showTour()}})}
   requestAnimationFrame(()=>{
     const r=tg.getBoundingClientRect(),pad=6,H=innerHeight;
     Object.assign(el.querySelector('.hole').style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
     const c=el.querySelector('.tc'),last=tourI===TOUR.length-1;
     c.innerHTML=`<b>${esc(st.t)}</b><p>${esc(st.d)}</p><div class="tr"><span class="n">${tourI+1} de ${TOUR.length}</span>${last?'':'<button id="tskip">Saltar</button>'}<button id="tnext">${last?'Listo':'Siguiente'}</button></div>`;
-    const below=r.top+r.height/2<H/2;c.style.top=below?Math.min(r.bottom+16,H-230)+'px':'';c.style.bottom=below?'':Math.max(H-r.top+16,16)+'px';
+    const below=r.top+r.height/2<H/2,gap=58;c.style.top=below?Math.min(r.bottom+pad+gap,H-230)+'px':'';c.style.bottom=below?'':Math.max(H-r.top+pad+gap,16)+'px';
+    const a=el.querySelector('.arr'),cx=Math.min(Math.max(r.left+r.width/2,28),innerWidth-28);
+    a.style.left=cx-12+'px';a.style.top=below?r.bottom+pad+8+'px':r.top-pad-48+'px';a.classList.toggle('dn',!below);a.style.animation='none';void a.offsetWidth;a.style.animation='';
   });
 }
 let tt=null;
