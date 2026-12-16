@@ -95,7 +95,7 @@ nav.tabs button[aria-current=true]{color:#fff}
 .hab .t{flex:1;padding:12px 0}
 .hab.on .t{color:var(--ink2)}
 .hab .pc{font-size:15px;color:var(--ink2)}
-.habw{display:flex;align-items:center;position:relative}.habw .hab{flex:1}.chip{min-height:36px;padding:0 12px;border-radius:18px;background:var(--g3);font-size:14px;color:var(--ink)}.chip[aria-pressed=true]{background:#fff;color:#000;font-weight:600}
+.habw{display:flex;align-items:center;position:relative}.habw .hab{flex:1}.mlc{display:inline-flex;align-items:center;gap:6px}.mlin{width:64px;background:var(--g2);border-radius:8px;padding:4px 6px;font-size:15px;text-align:center;color:var(--ink)}.chip{min-height:36px;padding:0 12px;border-radius:18px;background:var(--g3);font-size:14px;color:var(--ink)}.chip[aria-pressed=true]{background:#fff;color:#000;font-weight:600}
 .minus{flex:none;width:44px;height:44px;margin-right:8px;border-radius:50%;background:var(--g2);color:var(--ink);font-size:22px;line-height:1}.cn{font-size:14px;font-weight:700;color:var(--c)}.cbar{display:block;height:4px;border-radius:4px;background:var(--g3);margin-top:6px;overflow:hidden;max-width:180px}.cbar i{display:block;height:100%;background:var(--c);border-radius:4px;transition:width .3s}
 .hab.pop .bx{animation:pop .35s}
 @keyframes pop{40%{transform:scale(1.18)}}
@@ -464,11 +464,26 @@ function slots(r){if(!r||r.t!=='every')return[];const a=mn(r.from||'09:00'),b=mn
 const wakeAt=(we)=>(we&&S.wakeWE)||S.wake||'07:00';
 const offLbl=o=>o?`${o} min después de despertar`:'Al despertar';
 const remLabel=r=>r.t==='wake'?(r.off?`Despertar +${r.off}`:'Al despertar'):r.t==='alarm'?'Tras alarma':r.t==='every'?`Cada ${r.every||2} h`:r.at;
-const isMl=h=>h.unit==='ml';const L=v=>{const x=v/1000;return (Math.round(x*100)/100).toString()};
+const isMl=h=>h.unit==='ml';
+const CUPS=[[250,'Vaso 250 ml'],[500,'Botella 500 ml'],[750,'Termo 750 ml'],[1000,'Termo 1 L'],[1200,'Termo 1.2 L']];
+const cupChips=st=>CUPS.map(([v,l])=>`<button class="chip" data-mls="${v}" aria-pressed="${st===v}">${l}</button>`).join('')+`<label class="chip mlc" aria-pressed="${!!st&&!CUPS.some(c=>c[0]===st)}">Otro <input type="number" inputmode="numeric" class="mlin" min="50" max="3000" step="10" placeholder="ml" value="${st&&!CUPS.some(c=>c[0]===st)?st:''}" aria-label="Otra cantidad en ml"> ml</label>`;
+function sheetCup(h){
+  const sh=$('#sheet');let st=h.step||0;
+  const draw=()=>{sh.innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-modal="true" aria-label="Tu recipiente" style="padding-top:24px">
+   <div style="font-size:40px;text-align:center">💧</div><h2 style="text-align:center;margin:8px 0 4px;font-size:22px">¿En qué tomas agua?</h2>
+   <p class="cap" style="text-align:center;margin:0 0 16px">Cada toque sumará esa cantidad. Puedes cambiarlo después.</p>
+   <div class="cell" style="padding:0;flex-wrap:wrap;gap:8px;justify-content:center">${cupChips(st)}</div>
+   <button class="cta" id="cupok" style="width:100%;margin-top:20px" ${st>=50?'':'disabled'}>${st>=50?`Guardar y sumar ${st} ml`:'Elige una opción'}</button></div></div>`};
+  draw();
+  sh.oninput=e=>{if(e.target.classList.contains('mlin')){st=Math.round(+e.target.value)||0;const b=$('#cupok');if(b){b.disabled=st<50;b.textContent=st>=50?`Guardar y sumar ${st} ml`:'Elige una opción'}sh.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.classList.contains('mlc')?String(st>=50&&!CUPS.some(x=>x[0]===st)):String(+c.dataset.mls===st)))}};
+  sh.onclick=e=>{const t=e.target.closest('button');if(e.target.id==='sh'){sh.innerHTML='';sh.onclick=sh.oninput=null;return}if(!t)return;
+    if(t.dataset.mls){st=+t.dataset.mls;draw();return}
+    if(t.id==='cupok'&&st>=50){S.habits=S.habits.map(x=>x.id===h.id?Object.assign({},x,{step:Math.min(3000,st),stepOk:1}):x);touchProfile();sh.innerHTML='';sh.onclick=sh.oninput=null;bump(h.id,1)}};
+}const L=v=>{const x=v/1000;return (Math.round(x*100)/100).toString()};
 const cntTxt=(h,c)=>isMl(h)?`${L(c)} / ${L(h.goal)} L`:`${c}/${h.goal}${h.unit?' '+h.unit:''}`;
 const cntOf=(k,id)=>((S.log[k]&&S.log[k].c)||{})[id]||0;
 function bump(id,delta){
-  const h=S.habits.find(x=>x.id===id);if(!h)return;const k=sel,d=doneSet(k),before=day(k).g;
+  const h=S.habits.find(x=>x.id===id);if(!h)return;if(delta>0&&isMl(h)&&!h.stepOk)return sheetCup(h);const k=sel,d=doneSet(k),before=day(k).g;
   const c=Object.assign({},(S.log[k]&&S.log[k].c)||{});const v=Math.max(0,Math.min(isMl(h)?20000:99,(c[id]||0)+delta*(isMl(h)?(h.step||250):1)));c[id]=v;
   v>=(h.goal||1)?d.add(id):d.delete(id);
   S.log[k]=Object.assign({},S.log[k],{c,d:[...d],t:Date.now()});touchDay(k);render();
@@ -719,7 +734,7 @@ function sheetHabit(h,pa){
     <p class="hd">Meta del día</p><div class="grp">
       <div class="cell" style="padding:10px 12px"><div class="seg" style="flex:1"><button data-gm="1" aria-pressed="${!(h.goal>1)}">Una vez</button><button data-gm="ml" aria-pressed="${isMl(h)}">Litros</button><button data-gm="n" aria-pressed="${h.goal>1&&!isMl(h)}">Varias veces</button></div></div>
       ${isMl(h)?`<div class="cell"><span class="t">Meta al día</span><div class="seg" style="flex:none">${[1500,2000,2500,3000].map(v=>`<button data-mlg="${v}" aria-pressed="${h.goal===v}">${L(v)} L</button>`).join('')}</div></div>
-      <p class="cap" style="padding:12px 16px 4px;margin:0">Cada toque suma</p><div class="cell" style="padding:6px 12px 12px;flex-wrap:wrap;gap:8px">${[[250,'Vaso 250 ml'],[500,'Botella 500 ml'],[750,'Termo 750 ml'],[1000,'Termo 1 L'],[1200,'Termo 1.2 L']].map(([v,l])=>`<button class="chip" data-mls="${v}" aria-pressed="${(h.step||250)===v}">${l}</button>`).join('')}</div>`:h.goal>1?`<div class="cell"><span class="t">Veces al día</span><button class="minus" data-gs="-1" aria-label="Menos">−</button><b class="n" style="min-width:28px;text-align:center">${h.goal}</b><button class="minus" data-gs="1" aria-label="Más" style="margin-left:8px">+</button></div><div class="cell"><input id="hu" maxlength="16" placeholder="Unidad, ej. vasos" value="${esc(h.unit||'')}" aria-label="Unidad"></div>`:''}
+      <p class="cap" style="padding:12px 16px 4px;margin:0">Cada toque suma</p><div class="cell" style="padding:6px 12px 12px;flex-wrap:wrap;gap:8px">${cupChips(h.step)}</div>`:h.goal>1?`<div class="cell"><span class="t">Veces al día</span><button class="minus" data-gs="-1" aria-label="Menos">−</button><b class="n" style="min-width:28px;text-align:center">${h.goal}</b><button class="minus" data-gs="1" aria-label="Más" style="margin-left:8px">+</button></div><div class="cell"><input id="hu" maxlength="16" placeholder="Unidad, ej. vasos" value="${esc(h.unit||'')}" aria-label="Unidad"></div>`:''}
     </div>
     <p class="hd">Área</p><div class="pick">${AREAS.map(a=>`<button data-pa="${a.id}" aria-pressed="${h.area===a.id}">${icon(a.id)}${a.n}</button>`).join('')}</div>
     <p class="hd">Recordatorio</p><div class="grp">
@@ -740,10 +755,11 @@ function sheetHabit(h,pa){
     const t=e.target.closest('button');
     if(e.target.id==='sh'||(t&&t.id==='shx')){sh.innerHTML='';return}
     if(!t)return;
+    {const mi=document.querySelector('#sheet .mlin');if(mi&&+mi.value>=50){h.step=Math.min(3000,Math.round(+mi.value));h.stepOk=1}}
     h.name=$('#hn').value;const hu=$('#hu');if(hu)h.unit=hu.value.trim();if(h.rem){const a=$('#rat'),m=$('#rmsg'),f=$('#rfrom'),to=$('#rto');if(a)h.rem.at=a.value||'20:00';if(f)h.rem.from=f.value||'09:00';if(to)h.rem.to=to.value||'21:00';if(m)h.rem.msg=m.value}
     if(t.dataset.gm){if(t.dataset.gm==='ml'){h.goal=2000;h.unit='ml';h.step=h.step||500}else if(t.dataset.gm==='n'){if(isMl(h)){h.goal=8;h.unit='vasos';delete h.step}h.goal=h.goal>1?h.goal:8;if(!h.unit)h.unit='veces'}else{delete h.goal;delete h.unit;delete h.step}draw();return}
     if(t.dataset.mlg){h.goal=+t.dataset.mlg;draw();return}
-    if(t.dataset.mls){h.step=+t.dataset.mls;draw();return}
+    if(t.dataset.mls){h.step=+t.dataset.mls;h.stepOk=1;draw();return}
     if(t.dataset.gs){h.goal=Math.max(2,Math.min(20,(h.goal||2)+(+t.dataset.gs)));draw();return}
     if(t.dataset.rev){h.rem.every=+t.dataset.rev;draw();return}
     if(t.dataset.roff){h.rem.off=+t.dataset.roff;draw();return}
