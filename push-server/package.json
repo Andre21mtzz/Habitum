@@ -1,0 +1,13 @@
+{
+  "name": "habitum-push",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node test/test.mjs"
+  },
+  "devDependencies": {
+    "http_ece": "^1.2.2",
+    "wrangler": "^4.175.0"
+  }
+}
