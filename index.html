@@ -159,6 +159,8 @@ nav.tabs button[aria-current=true]{color:#fff}
 .rec{font-size:13px;font-weight:600;color:var(--gold);margin-left:8px}
 .plan .cnt{color:var(--ink2);font-size:15px}
 .plist{border-top:.5px solid var(--sep);--inset:58px}
+.sw.pe .t{padding:8px 0}.phn{display:block;width:100%;min-height:0;border-radius:0;font-family:inherit;resize:none;overflow:hidden;line-height:1.35;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;padding:4px 0;outline:none;border-bottom:1px dashed transparent}.phn:focus,.phn:focus-visible{outline:none;border-bottom-color:var(--ink3)}.sw.pe small{display:block;color:var(--ink2);font-size:12px;line-height:1.35;margin-top:2px}.sw.pe.off .phn{color:var(--ink3)}.tgb{min-height:44px;display:flex;align-items:center}.phn::placeholder{color:var(--blue)}
+#tour{position:fixed;inset:0;z-index:90}#tour .hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.74);transition:all .35s cubic-bezier(.2,.9,.3,1);pointer-events:none}#tour .tc{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--g1);border:.5px solid rgba(255,255,255,.12);border-radius:20px;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:top .35s cubic-bezier(.2,.9,.3,1);animation:rise .35s both}#tour .tc b{font-size:19px;display:block}#tour .tc p{color:var(--ink2);font-size:15px;line-height:1.45;margin:6px 0 14px}#tour .tr{display:flex;align-items:center;gap:8px}#tour .tr .n{flex:1;color:var(--ink3);font-size:13px}#tour .tr button{min-height:44px;padding:0 18px;border-radius:12px;font-weight:600}#tour #tnext{background:#fff;color:#000}#tour #tskip{color:var(--ink2)}
 .sw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:50px;padding:0 16px;position:relative;font-size:15px}
 .sw .t{flex:1;padding:10px 0}
 .tog{width:51px;height:31px;border-radius:31px;background:var(--g3);position:relative;flex:none;transition:background .2s}
@@ -298,17 +300,20 @@ const IC={
  otro:'<circle cx="12" cy="12" r="4"/>'
 };
 const AREAS=[
- {id:'fisica',n:'Salud física',d:'Ejercicio, energía y cuerpo',c:'#ff375f',h:['Caminar 20 minutos','Tomar 2 litros de agua','Estirar 10 minutos','Hacer ejercicio 30 minutos','Llegar a 8 mil pasos','Usar escaleras en vez de elevador']},
- {id:'mental',n:'Salud mental',d:'Calma, ánimo y estrés',c:'#5e5ce6',h:['Meditar 5 minutos','Escribir 3 cosas buenas del día','Despertar sin celular 15 minutos','Respirar 4-7-8 tres veces','Escribir lo que sientes 5 minutos','Salir al sol 10 minutos']},
- {id:'escuela',n:'Escuela y estudio',d:'Calificaciones, tareas y enfoque',c:'#0a84ff',h:['Estudiar 25 minutos sin distracciones','Repasar los apuntes del día','Revisar tareas pendientes','Leer 10 páginas de la materia','Preparar la mochila la noche anterior','Resolver ejercicios 20 minutos']},
- {id:'sueno',n:'Sueño',d:'Dormir mejor y despertar con energía',c:'#bf5af2',h:['Dormir antes de las 11:30','Sin pantallas 30 minutos antes de dormir','Despertar a la misma hora','Sin cafeína después de las 4 pm','Cuarto oscuro y fresco']},
- {id:'comida',n:'Alimentación',d:'Comer mejor sin dietas extremas',c:'#30d158',h:['Comer una fruta','Verdura en la comida','Desayunar','Cero refresco','Cocinar en casa','No comer después de las 9 pm']},
- {id:'dinero',n:'Dinero',d:'Gastos, ahorro y control',c:'#40c8e0',h:['Anotar los gastos del día','Ahorrar algo hoy','Revisar mi saldo','Cero compras por impulso','Leer 10 minutos de finanzas']},
- {id:'relaciones',n:'Relaciones',d:'Familia, amigos y pareja',c:'#ff6482',h:['Mandar mensaje a alguien que quiero','Comer sin celular','Llamar a mi familia','Agradecerle algo a alguien','Tiempo de calidad sin pantallas']},
- {id:'productividad',n:'Productividad',d:'Organización, trabajo y tiempo',c:'#ff9f0a',h:['Planear el día en 5 minutos','Hacer primero lo más difícil','Tender la cama','Dejar el escritorio ordenado','Revisar pendientes al cerrar el día']},
- {id:'crecimiento',n:'Crecimiento personal',d:'Aprender, leer y crecer',c:'#64d2ff',h:['Hacer 1 lección de inglés','Leer 15 minutos','Aprender algo nuevo 15 minutos','Escuchar un podcast que me enseñe','Escribir una reflexión corta']}
+ {id:'fisica',n:'Salud física',d:'Ejercicio, energía y cuerpo',c:'#ff375f',h:['Caminar 30 minutos', 'Llegar a 7 mil pasos', 'Fuerza 20 minutos: sentadillas y lagartijas', 'Tomar un vaso de agua al despertar', 'Estirar 10 minutos', 'Usar escaleras en vez de elevador']},
+ {id:'mental',n:'Salud mental',d:'Calma, ánimo y estrés',c:'#5e5ce6',h:['Salir al sol 10 minutos en la mañana', 'Escribir 3 cosas buenas del día', 'Respirar lento 5 minutos', 'Primeros 30 minutos sin celular', 'Escribir lo que sientes 5 minutos', 'Caminar 10 minutos sin audífonos']},
+ {id:'escuela',n:'Escuela y estudio',d:'Calificaciones, tareas y enfoque',c:'#0a84ff',h:['Hacerte preguntas de lo que viste hoy', 'Repasar temas de días pasados', 'Estudiar 25 minutos sin celular', 'Revisar tareas y fechas de entrega', 'Explicar un tema en voz alta', 'Preparar la mochila la noche anterior']},
+ {id:'sueno',n:'Sueño',d:'Dormir mejor y despertar con energía',c:'#bf5af2',h:['Despertar a la misma hora', 'Sin pantallas 30 minutos antes de dormir', 'Acostarte antes de las 11:30', 'Sin cafeína después de las 2 pm', 'Cuarto oscuro, fresco y callado', 'Siesta de máximo 20 minutos']},
+ {id:'comida',n:'Alimentación',d:'Comer mejor sin dietas extremas',c:'#30d158',h:['Verdura en la comida y la cena', 'Comer una fruta', 'Cero refresco o bebidas azucaradas', 'Proteína en el desayuno', 'Comer sin pantalla y despacio', 'Cocinar en casa']},
+ {id:'dinero',n:'Dinero',d:'Gastos, ahorro y control',c:'#40c8e0',h:['Anotar los gastos del día', 'Ahorrar algo hoy, aunque sea poco', 'Esperar 24 horas antes de una compra no planeada', 'Revisar tu saldo', 'Cero gastos hormiga hoy', 'Leer 10 minutos de finanzas']},
+ {id:'relaciones',n:'Relaciones',d:'Familia, amigos y pareja',c:'#ff6482',h:['Mandar mensaje a alguien que quieres', 'Comer sin celular con alguien', 'Llamar a tu familia', 'Agradecerle algo a alguien', 'Escuchar sin interrumpir', 'Ver a un amigo en persona']},
+ {id:'productividad',n:'Productividad',d:'Organización, trabajo y tiempo',c:'#ff9f0a',h:['Planear el día en 5 minutos', 'Hacer primero lo más difícil', 'Bloque de 50 minutos sin notificaciones', 'Tender la cama', 'Cerrar el día con los pendientes de mañana', 'Dejar el escritorio ordenado']},
+ {id:'crecimiento',n:'Crecimiento personal',d:'Aprender, leer y crecer',c:'#64d2ff',h:['Hacer 1 lección de inglés', 'Leer 15 minutos', 'Aprender algo nuevo 15 minutos', 'Escribir una reflexión corta', 'Practicar una habilidad 20 minutos', 'Escuchar un podcast que te enseñe']}
 ];
 const A=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+const WHY={"Caminar 30 minutos": "La OMS pide 150 minutos a la semana; caminar 30 al día ya lo cumple.", "Llegar a 7 mil pasos": "Desde unos 7 mil pasos diarios el riesgo de muerte temprana baja mucho.", "Fuerza 20 minutos: sentadillas y lagartijas": "La OMS recomienda fuerza 2 o más días por semana para músculo y huesos.", "Tomar un vaso de agua al despertar": "Anclarlo a algo que ya haces lo vuelve automático.", "Estirar 10 minutos": "Menos rigidez y menos dolor de espalda al estar sentado.", "Usar escaleras en vez de elevador": "Movimiento extra sin apartar tiempo.", "Salir al sol 10 minutos en la mañana": "La luz de la mañana ajusta tu reloj interno y mejora el ánimo.", "Escribir 3 cosas buenas del día": "Practicar gratitud se asocia con mejor ánimo y menos estrés.", "Respirar lento 5 minutos": "Respirar despacio baja la activación del estrés en minutos.", "Primeros 30 minutos sin celular": "Empiezas el día con tu atención, no con la de otros.", "Escribir lo que sientes 5 minutos": "La escritura expresiva ayuda a procesar lo que pesa.", "Caminar 10 minutos sin audífonos": "Moverte y desconectar es de lo más eficaz contra la ansiedad.", "Hacerte preguntas de lo que viste hoy": "Intentar recordar sin ver los apuntes es la técnica de estudio más eficaz.", "Repasar temas de días pasados": "Repasar en días separados hace que se te quede mucho más.", "Estudiar 25 minutos sin celular": "Bloques cortos sin distracciones rinden más que horas a medias.", "Revisar tareas y fechas de entrega": "Evitas sorpresas y el estrés de última hora.", "Explicar un tema en voz alta": "Explicarlo como si enseñaras muestra lo que aún no entiendes.", "Preparar la mochila la noche anterior": "Una decisión menos en la mañana.", "Despertar a la misma hora": "Un horario regular es de lo que más mejora la calidad del sueño.", "Sin pantallas 30 minutos antes de dormir": "La luz y los estímulos de la pantalla retrasan el sueño.", "Acostarte antes de las 11:30": "Dormir 7 a 9 horas es lo que la mayoría necesita.", "Sin cafeína después de las 2 pm": "La cafeína sigue activa en tu cuerpo unas 6 horas.", "Cuarto oscuro, fresco y callado": "Tu cuerpo duerme más profundo con poca luz y algo de frío.", "Siesta de máximo 20 minutos": "Siestas cortas recargan sin quitarte el sueño de la noche.", "Verdura en la comida y la cena": "La OMS recomienda al menos 400 g de frutas y verduras al día.", "Comer una fruta": "Fibra y dulce natural en lugar de un antojo procesado.", "Cero refresco o bebidas azucaradas": "Es el cambio con más efecto en azúcar y peso.", "Proteína en el desayuno": "Te mantiene lleno más tiempo y reduce antojos.", "Comer sin pantalla y despacio": "Notas cuando ya estás lleno y comes menos de más.", "Cocinar en casa": "Controlas qué comes y gastas menos.", "Anotar los gastos del día": "Ver en qué se va tu dinero es el primer paso para controlarlo.", "Ahorrar algo hoy, aunque sea poco": "El hábito de ahorrar importa más que la cantidad.", "Esperar 24 horas antes de una compra no planeada": "La mayoría de los antojos de compra se pasan en un día.", "Revisar tu saldo": "Saber cuánto tienes evita sustos y cargos olvidados.", "Cero gastos hormiga hoy": "Los gastos pequeños de cada día suman mucho al mes.", "Leer 10 minutos de finanzas": "Entender el dinero te hace decidir mejor.", "Mandar mensaje a alguien que quieres": "Las relaciones se mantienen con contactos pequeños y frecuentes.", "Comer sin celular con alguien": "La atención completa es lo que hace sentir cercana a la gente.", "Llamar a tu familia": "Oír la voz conecta más que un texto.", "Agradecerle algo a alguien": "Dar las gracias fortalece la relación y te hace sentir bien.", "Escuchar sin interrumpir": "Escuchar de verdad es la base de una buena plática.", "Ver a un amigo en persona": "Pasar tiempo juntos en persona protege contra la soledad.", "Planear el día en 5 minutos": "Elegir tus 3 prioridades antes de empezar evita que el día te lleve.", "Hacer primero lo más difícil": "Tu energía y enfoque suelen ser mayores al inicio.", "Bloque de 50 minutos sin notificaciones": "Cada interrupción cuesta minutos para volver a concentrarte.", "Tender la cama": "Un logro pequeño al empezar el día te da inercia.", "Cerrar el día con los pendientes de mañana": "Sacarlos de tu cabeza te deja descansar mejor.", "Dejar el escritorio ordenado": "Mañana empiezas sin fricción.", "Hacer 1 lección de inglés": "Un poco diario gana a mucho de vez en cuando.", "Leer 15 minutos": "15 minutos al día son más de 20 libros al año.", "Aprender algo nuevo 15 minutos": "Mantener la mente aprendiendo la hace más ágil.", "Escribir una reflexión corta": "Revisar tu día te ayuda a aprender de él.", "Practicar una habilidad 20 minutos": "La práctica constante y enfocada es lo que te hace mejorar.", "Escuchar un podcast que te enseñe": "Convierte traslados en tiempo de aprendizaje."};
+const HDAYS={"Fuerza 20 minutos: sentadillas y lagartijas": [0, 2, 4], "Ver a un amigo en persona": [5]};
+const hdays=n=>(HDAYS[n]||[0,1,2,3,4,5,6]).slice();
 const RATE=['Muy mal','Mal','Regular','Bien','Muy bien'];
 const DL=['L','M','M','J','V','S','D'];
 const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -549,6 +554,7 @@ function vPerfil(){
   ${ars?`<p class="hd">Mis áreas</p><div class="grp">${ars}</div>`:''}
   <p class="hd">Ajustes</p><div class="grp">
    <button class="cell" id="notif"><span class="t">Notificaciones y recordatorios</span><span class="v">${live().filter(h=>h.rem).length+1}</span>${chev}</button>
+   <button class="cell" id="tourbtn"><span class="t">Ver recorrido rápido</span>${chev}</button>
    <button class="cell" id="redo"><span class="t">Elegir áreas y plan otra vez</span>${chev}</button>
    <button class="cell" id="copy"><span class="t">Copiar respaldo</span>${chev}</button>
    <button class="cell" id="imp"><span class="t">Restaurar respaldo</span>${chev}</button>
@@ -574,7 +580,7 @@ function vExplore(){
   <div class="chips" role="group" aria-label="Áreas">${order.map(a=>`<button data-ex="${a.id}" aria-pressed="${a.id===cur}">${icon(a.id)}${a.n}</button>`).join('')}</div>
   <div class="feat" style="--c:${ar.c}"><div class="row"><div class="rw">${rings([{k:'ex-'+cur,p:p||0,c:ar.c}])}<b class="n" style="${p==null?'font-size:15px':''}">${p==null?'Nuevo':P(p)}</b></div>
    <div><p class="cap">${rate?'Te sientes: '+RATE[rate-1]:'Área sin calificar'}</p><h2>${esc(ar.n)}</h2><p class="sub" style="margin-top:4px">${ah.length} ${ah.length===1?'hábito activo':'hábitos activos'}${p==null?'':' · constancia de 30 días'}</p></div></div></div>
-  <p class="hd">Hábitos sugeridos</p><div class="grp" style="--inset:16px">${ar.h.map(n=>`<button class="sw" data-tg="${esc(n)}" aria-pressed="${on.has(n.toLowerCase())}"><span class="t">${esc(n)}</span><span class="tog"></span></button>`).join('')}
+  <p class="hd">Hábitos sugeridos</p><div class="grp" style="--inset:16px">${ar.h.map(n=>`<button class="sw" data-tg="${esc(n)}" aria-pressed="${on.has(n.toLowerCase())}"><span class="t">${esc(n)}${WHY[n]?`<small>${esc(WHY[n])}</small>`:''}</span><span class="tog"></span></button>`).join('')}
    ${custom.map(h=>`<button class="sw" data-tg="${esc(h.name)}" aria-pressed="true"><span class="t">${esc(h.name)}<span class="cap"> · tuyo</span></span><span class="tog"></span></button>`).join('')}</div>
   <p class="ft">Al activarlo aparece hoy en tu lista. Al apagarlo se quita de hoy en adelante y tu historial se queda.</p>
   <div class="grp" style="margin-top:16px"><button class="cell" id="newin"><span class="t link">Crear un hábito propio en ${esc(ar.n)}</span></button></div>
@@ -584,7 +590,7 @@ function tgHabit(name){
   const ex=live().find(h=>h.area===exArea&&h.name.toLowerCase()===name.toLowerCase());
   if(ex){const used=Object.values(S.log).some(l=>(l.d||[]).includes(ex.id));
     S.habits=(ex.created===tk()&&!used)?S.habits.filter(x=>x.id!==ex.id):S.habits.map(x=>x.id===ex.id?Object.assign({},x,{arch:tk()}):x);toast('Quitado de tus hábitos')}
-  else{S.habits.push({id:uid(),name,area:exArea,days:[0,1,2,3,4,5,6],created:tk(),arch:null});toast('Agregado a hoy')}
+  else{S.habits.push({id:uid(),name,area:exArea,days:hdays(name),created:tk(),arch:null});toast('Agregado a hoy')}
   touchProfile();render();
 }
 
@@ -695,16 +701,18 @@ function sheetBackup(mode){
 }
 
 /* bienvenida */
-function startOb(nameOnly){const f=nameOnly?1:S.on?2:0;ob={step:f,last:f,nameOnly:!!nameOnly,name:S.name||'',sel:new Set(Object.keys(S.areas).slice(0,3)),rate:Object.assign({},S.areas),plan:null,off:new Set()};obOpen=true;renderOb()}
+function startOb(nameOnly){const f=nameOnly?1:S.on?2:0;ob={step:f,last:f,nameOnly:!!nameOnly,ed:{},extra:{},name:S.name||'',sel:new Set(Object.keys(S.areas).slice(0,3)),rate:Object.assign({},S.areas),plan:null,off:new Set()};obOpen=true;renderOb()}
 function plans(){
   const ids=[...ob.sel].sort((a,b)=>(ob.rate[a]||3)-(ob.rate[b]||3));
   const take=(id,n)=>A[id].h.slice(0,n).map(name=>({name,area:id}));
+  const ex=id=>(ob.extra[id]||[]);
   const avg=ids.reduce((s,id)=>s+(ob.rate[id]||3),0)/Math.max(1,ids.length);
   const L=[
    {id:'suave',n:'Arranque suave',d:'Pocos hábitos, enfocados en lo que más necesitas. La forma más probable de no abandonar.',hs:ids.slice(0,3).flatMap(id=>take(id,1))},
    {id:'equilibrado',n:'Equilibrado',d:'Un hábito por área y uno extra en la que te sientes peor.',hs:ids.flatMap((id,i)=>take(id,i===0?2:1)).slice(0,9)},
    {id:'fondo',n:'A fondo',d:'Dos o tres hábitos por área. Para cuando ya traes ritmo.',hs:ids.flatMap(id=>take(id,(ob.rate[id]||3)<=2?3:2)).slice(0,8)}
   ];
+  L.forEach(p=>p.hs=p.hs.concat(ex(p.id)));
   return{L,rec:avg<=2?'suave':'equilibrado'};
 }
 function renderOb(){
@@ -752,19 +760,24 @@ function renderOb(){
     foot=`<button class="cta sec" id="obb">Atrás</button><button class="cta" id="obn" ${ids.every(a=>ob.rate[a.id])?'':'disabled'}>Ver planes</button>`;
   }else{
     const {L,rec}=plans();if(!ob.plan)ob.plan=rec;
-    body=`<h1>Elige tu plan</h1><p class="sub" style="margin-top:8px">Va de lo que más necesitas a lo que menos. Apaga los hábitos que no quieras.</p>
+    body=`<h1>Elige tu plan</h1><p class="sub" style="margin-top:8px">Va de lo que más necesitas a lo que menos. Toca un hábito para cambiarle el nombre, apaga los que no quieras o agrega uno propio (toca su ícono para elegir el área).</p>
     ${L.map(p=>{const on=ob.plan===p.id,k=h=>p.id+'|'+h.name,cnt=p.hs.filter(h=>!ob.off.has(k(h))).length;
+      const addA=()=>ob.addArea&&ob.sel.has(ob.addArea)?ob.addArea:([...ob.sel][0]||'otro');
       return `<div class="plan" aria-selected="${on}"><button data-pick="${p.id}"><span class="radio"></span><span class="t"><b>${p.n}</b>${p.id===rec?'<span class="rec">Recomendado</span>':''}<small>${p.d}</small></span><span class="cnt n">${cnt}</span></button>
-      ${on?`<div class="plist">${p.hs.map(h=>`<button class="sw" data-ph="${esc(k(h))}" aria-pressed="${!ob.off.has(k(h))}">${icon(h.area)}<span class="t">${esc(h.name)}</span><span class="tog"></span></button>`).join('')}</div>`:''}</div>`}).join('')}
-    <p class="ft">Después puedes agregar, quitar o cambiar hábitos cuando quieras.</p>`;
+      ${on?`<div class="plist">${p.hs.map(h=>`<div class="sw pe${ob.off.has(k(h))?' off':''}">${icon(h.area)}<span class="t"><textarea class="phn" rows="1" data-pe="${esc(k(h))}" maxlength="60" enterkeyhint="done" aria-label="Nombre del hábito">${esc(ob.ed[k(h)]??h.name)}</textarea>${WHY[h.name]&&ob.ed[k(h)]==null?`<small>${esc(WHY[h.name])}</small>`:''}</span><button class="tgb" data-ph="${esc(k(h))}" aria-pressed="${!ob.off.has(k(h))}" aria-label="Incluir"><span class="tog"></span></button></div>`).join('')}
+      <div class="sw pe add"><button class="tgb" id="phcyc" aria-label="Cambiar área: ${esc(A[addA()]?A[addA()].n:'')}">${icon(addA())}</button><span class="t"><input class="phn" id="phadd" maxlength="60" placeholder="Agregar uno propio" enterkeyhint="done"></span><button class="link" id="phaddb" style="font-size:26px;font-weight:300;min-width:44px;min-height:44px">+</button></div></div>`:''}</div>`}).join('')}
+    <p class="ft">Consejo de <i>Hábitos atómicos</i> y <i>Tiny Habits</i>: empieza pequeño y ancla cada hábito a algo que ya haces ("después de lavarme los dientes…"). Si un día no puedes, haz la versión de 2 minutos para no romper el ritmo. Después puedes cambiar todo cuando quieras.</p>`;
     foot=`<button class="cta sec" id="obb">Atrás</button><button class="cta" id="obgo">Empezar</button>`;
   }
   const dir=st>=(ob.last??st)?'slide-f':'slide-b';const moved=st!==ob.last;ob.last=st;
+  requestAnimationFrame(()=>document.querySelectorAll('textarea.phn').forEach(fit));
   setTimeout(()=>{const i=$('#obname');if(i&&document.activeElement!==i)i.focus()},420);
   el.innerHTML=`<div class="ob" id="obs"><div class="wrap${moved?' '+dir:''}">${prog}${body}</div><div class="foot"><div>${foot}</div></div></div>`;
 }
-$('#ob').addEventListener('input',e=>{if(e.target.id==='obname'&&ob){ob.name=e.target.value;const b=$('#obn');if(b)b.disabled=!ob.name.trim()}});
-$('#ob').addEventListener('keydown',e=>{if(e.target.id==='obname'&&e.key==='Enter'){e.preventDefault();const b=$('#obn');if(b&&!b.disabled)b.click()}});
+$('#ob').addEventListener('input',e=>{if(!ob)return;if(e.target.id==='obname'){ob.name=e.target.value;const b=$('#obn');if(b)b.disabled=!ob.name.trim()}else if(e.target.dataset.pe){ob.ed[e.target.dataset.pe]=e.target.value;fit(e.target)}});
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+function obAddOwn(){const i=$('#phadd');const v=i&&i.value.trim();if(!v)return;(ob.extra[ob.plan]=ob.extra[ob.plan]||[]).push({name:v,area:ob.addArea&&ob.sel.has(ob.addArea)?ob.addArea:([...ob.sel][0]||'otro')});const o=$('#obs'),y=o?o.scrollTop:0;renderOb();const nn=$('#obs');if(nn)nn.scrollTop=y;toast('Agregado al plan')}
+$('#ob').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='obname'){e.preventDefault();const b=$('#obn');if(b&&!b.disabled)b.click()}else if(e.target.id==='phadd'){e.preventDefault();obAddOwn()}else if(e.target.dataset.pe){e.preventDefault();e.target.blur()}});
 $('#ob').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!ob)return;
   const d=t.dataset;const o=$('#obs'),y=o?o.scrollTop:0;let keep=true;
@@ -772,21 +785,52 @@ $('#ob').addEventListener('click',e=>{
   else if(d.ra){ob.rate[d.ra]=+d.rv}
   else if(d.ph){ob.off.has(d.ph)?ob.off.delete(d.ph):ob.off.add(d.ph)}
   else if(d.pick){ob.plan=d.pick}
-  else if(t.id==='obn'){if(ob.step===1){const v=ob.name.trim().slice(0,30);if(!v)return;S.name=v;touchProfile();if(ob.nameOnly){obOpen=false;ob=null;renderOb();render(true);toast('Mucho gusto, '+v);return}}ob.step++;keep=false}
+  else if(t.id==='phaddb'){obAddOwn();return}
+  else if(t.id==='phcyc'){const a=[...ob.sel],cur=ob.addArea&&ob.sel.has(ob.addArea)?ob.addArea:a[0];ob.addArea=a[(a.indexOf(cur)+1)%a.length];const pv=$('#phadd').value;renderOb();const i=$('#phadd');if(i)i.value=pv;toast('Área: '+A[ob.addArea].n);return}
+  else if(t.id==='obn'){if(ob.step===1){const v=ob.name.trim().slice(0,30);if(!v)return;S.name=v;touchProfile();if(ob.nameOnly){obOpen=false;ob=null;renderOb();render(true);toast('Mucho gusto, '+v);if(!localStorage.getItem('habitum.tour'))setTimeout(startTour,1200);return}}ob.step++;keep=false}
   else if(t.id==='obb'){ob.step=Math.max(S.on?2:0,ob.step-1);keep=false}
   else if(t.id==='obx'){obOpen=false;ob=null;renderOb();return}
   else if(t.id==='obgo'){
     const {L}=plans();const p=L.find(x=>x.id===ob.plan);
     const have=new Set(live().map(h=>h.name.toLowerCase()));let add=0;
-    for(const h of p.hs){if(ob.off.has(p.id+'|'+h.name)||have.has(h.name.toLowerCase()))continue;S.habits.push({id:uid(),name:h.name,area:h.area,days:[0,1,2,3,4,5,6],created:tk(),arch:null});add++}
+    for(const h of p.hs){const kk=p.id+'|'+h.name,nm=((ob.ed[kk]??h.name)+'').trim();if(ob.off.has(kk)||!nm||have.has(nm.toLowerCase()))continue;have.add(nm.toLowerCase());S.habits.push({id:uid(),name:nm,area:h.area,days:hdays(h.name),created:tk(),arch:null});add++}
     const rate={};ob.sel.forEach(id=>rate[id]=ob.rate[id]||3);
     S.areas=rate;S.plan=p.id;S.on=true;touchProfile();obOpen=false;ob=null;renderOb();tab='hoy';sel=tk();lastP={};lastTot=0;render(true);
-    toast((add?`${add} hábitos listos para hoy`:'Plan guardado')+(S.name?', '+S.name.trim():''));return;
+    toast((add?`${add} hábitos listos para hoy`:'Plan guardado')+(S.name?', '+S.name.trim():''));if(!localStorage.getItem('habitum.tour'))setTimeout(startTour,900);return;
   }
   else return;
   renderOb();const nn=$('#obs');if(nn)nn.scrollTop=keep?y:0;
 });
 
+
+const TOUR=[
+ {q:'.hero',t:'Tus anillos',d:'Cada anillo es una de tus áreas y se llena conforme marcas hábitos. Si llegas al 100%, es día dorado.'},
+ {q:'.week',t:'Tu semana',d:'Toca cualquier día para ver lo que hiciste o corregirlo.'},
+ {q:'.hab',t:'Marca tus hábitos',d:'Toca un hábito cuando lo hagas. Si te equivocas, tócalo otra vez y se desmarca.'},
+ {q:'.refl',t:'Reflexión del día',d:'Una o dos líneas cada noche sobre tu día. Se guarda sola.'},
+ {q:'#t-explore',t:'Explorar',d:'Ideas de hábitos para cada área, con el porqué de cada uno. Actívalos o quítalos con un toque.'},
+ {q:'#t-stats',t:'Progreso',d:'Tu constancia, días dorados y tendencias por semana, mes y año.'},
+ {q:'#t-habs',t:'Hábitos',d:'Agrega los tuyos y cambia nombre, días o recordatorio de cualquiera.'},
+ {q:'#t-perfil',t:'Perfil',d:'Tu nombre, notificaciones, respaldo y cambiar de plan. Aquí también puedes volver a ver este recorrido.'}
+];
+let tourI=-1;
+function startTour(){try{localStorage.setItem('habitum.tour','1')}catch(e){}if(tab!=='hoy'){tab='hoy';sel=tk();render()}tourI=0;showTour()}
+function endTour(){tourI=-1;const el=$('#tour');if(el)el.remove()}
+function showTour(){
+  let st=TOUR[tourI];while(st&&!document.querySelector(st.q)){tourI++;st=TOUR[tourI]}
+  if(!st)return endTour();
+  const tg=document.querySelector(st.q);
+  if(!tg.closest('nav'))tg.scrollIntoView({block:'center',behavior:'instant'});
+  let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';el.innerHTML='<div class="hole"></div><div class="tc" role="dialog" aria-live="polite"></div>';document.body.appendChild(el);
+    el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tskip')return endTour();if(b.id==='tnext'){tourI++;tourI>=TOUR.length?endTour():showTour()}})}
+  requestAnimationFrame(()=>{
+    const r=tg.getBoundingClientRect(),pad=6,H=innerHeight;
+    Object.assign(el.querySelector('.hole').style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+    const c=el.querySelector('.tc'),last=tourI===TOUR.length-1;
+    c.innerHTML=`<b>${esc(st.t)}</b><p>${esc(st.d)}</p><div class="tr"><span class="n">${tourI+1} de ${TOUR.length}</span>${last?'':'<button id="tskip">Saltar</button>'}<button id="tnext">${last?'Listo':'Siguiente'}</button></div>`;
+    const below=r.top+r.height/2<H/2;c.style.top=below?Math.min(r.bottom+16,H-230)+'px':'';c.style.bottom=below?'':Math.max(H-r.top+16,16)+'px';
+  });
+}
 let tt=null;
 function toast(msg,undo){
   const el=$('#toast');clearTimeout(tt);
@@ -799,6 +843,7 @@ function render(anim){
   if(obOpen&&!ob)startOb();
   else if(!obOpen&&S.on&&!(S.name||'').trim()&&!window.__askedName){window.__askedName=1;startOb(true)}
   if(!obOpen&&ob){ob=null;renderOb()}
+  if(!obOpen&&!ob&&S.on&&!window.__tourChk){window.__tourChk=1;try{if(!localStorage.getItem('habitum.tour'))setTimeout(()=>{if(!ob&&!obOpen&&tourI<0&&!localStorage.getItem('habitum.tour'))startTour()},3000)}catch(e){}}
   const T=['hoy','explore','stats','habs','perfil'];
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab));
   $('#ind').style.transform=`translateX(${T.indexOf(tab)*100}%)`;
@@ -830,8 +875,9 @@ $('#view').addEventListener('click',e=>{
   if(d.tg!=null)return tgHabit(d.tg);
   if(t.id==='newin')return sheetHabit(null,exArea);
   if(d.edit)return sheetHabit(S.habits.find(h=>h.id===d.edit));
-  if(d.add){S.habits.push({id:uid(),name:d.add,area:d.area,days:[0,1,2,3,4,5,6],created:tk(),arch:null});touchProfile();render();return toast('Agregado a hoy')}
+  if(d.add){S.habits.push({id:uid(),name:d.add,area:d.area,days:hdays(d.add),created:tk(),arch:null});touchProfile();render();return toast('Agregado a hoy')}
   if(t.id==='redo')return startOb();
+  if(t.id==='tourbtn')return startTour();
   if(t.id==='notif')return sheetNotif();
   if(t.id==='reset'){if(!resetArm){resetArm=true;render();setTimeout(()=>{if(resetArm){resetArm=false;if(tab==='perfil')render()}},4000);return}
     resetArm=false;const prev=clone(S);const keys=Object.keys(S.log);S=blank();S.t=Date.now();saveLocal();mark('app/main');keys.forEach(k=>{mark('months/'+k.slice(0,7))});
